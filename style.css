@@ -1,0 +1,453 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #ffffff;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* HEADER */
+
+header {
+    width: 100%;
+    padding: 25px 12%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #55b8e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 43px;
+    border: 4px solid #55b8e8;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 65px;
+    background: #eeeeee;
+    padding: 10px 35px;
+    border-radius: 50px;
+    box-shadow: 0 12px 20px rgba(0,0,0,0.18);
+}
+
+nav a {
+    text-decoration: none;
+    color: #171717;
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.get-started {
+    background: #171719;
+    color: white;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+/* HERO SECTION */
+
+main {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.portfolio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transform: translateY(45px);
+}
+
+/* PORTFOLIO TEXT */
+
+.letter {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(100px, 13vw, 225px);
+    font-weight: 400;
+    color: #000;
+    line-height: 1;
+}
+
+/* ON OFF SWITCH */
+
+.switch {
+    width: 86px;
+    height: 185px;
+    background: #f296b6;
+    border-radius: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    margin: 0 5px;
+}
+
+.on, .off {
+    width: 100%;
+    height: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+}
+
+.on {
+    color: #000;
+}
+
+.off {
+    background: #d95788;
+    color: white;
+    border-radius: 50px;
+}
+
+/* FLIP PHONE */
+
+.flip-phone {
+    width: 120px;
+    height: 320px;
+    display: block;
+    flex-shrink: 0;
+    margin: 0 8px;
+    object-fit: fill;
+}
+
+/* IPOD */
+
+.ipod {
+    width: 185px;
+    height: 185px;
+    background: #c6c6c6;
+    border-radius: 18px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-left: 5px;
+    flex-shrink: 0;
+}
+
+.wheel {
+    width: 125px;
+    height: 125px;
+    background: #fffdf5;
+    border: 8px solid #999999;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.center-button {
+    width: 48px;
+    height: 48px;
+    background: #999999;
+    border-radius: 50%;
+}
+
+.control {
+    position: absolute;
+    font-size: 11px;
+    color: #999;
+}
+
+.prev {
+    left: 8px;
+    top: 52px;
+}
+
+.next {
+    right: 8px;
+    top: 52px;
+}
+
+.top {
+    top: 4px;
+}
+
+.bottom {
+    bottom: 4px;
+}
+
+.ipod-star {
+    position: absolute;
+    color: #6eaccb;
+    font-size: 24px;
+}
+
+.ipod-star.left {
+    top: 18px;
+    left: 15px;
+}
+
+.ipod-star.right {
+    top: 32px;
+    right: 12px;
+    color: #d95788;
+}
+
+.ipod-star.bottom {
+    bottom: 12px;
+    left: 38px;
+    color: #d95788;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+
+    header {
+        padding: 20px 5%;
+    }
+
+    nav {
+        gap: 20px;
+        padding: 12px 20px;
+    }
+
+    nav a {
+        font-size: 13px;
+    }
+
+    .portfolio {
+        transform: scale(0.75);
+    }
+}
+
+@media (max-width: 600px) {
+
+    header {
+        flex-direction: column;
+        gap: 20px;
+        position: relative;
+    }
+
+    .avatar {
+        width: 65px;
+        height: 65px;
+    }
+
+    nav {
+        gap: 13px;
+        padding: 10px 15px;
+    }
+
+    nav a {
+        font-size: 10px;
+    }
+
+    .get-started {
+        padding: 8px 12px;
+        font-size: 9px;
+    }
+
+    main {
+        min-height: 70vh;
+    }
+
+    .portfolio {
+        transform: scale(0.43);
+        transform-origin: center;
+        width: max-content;
+    }
+}
+.projects {
+    position: relative;
+    min-height: 100vh;
+    padding: 105px 24px 40px;
+}
+
+.projects-title {
+    position: absolute;
+    top: 68px;
+    left: 36px;
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: #111;
+}
+
+.project-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 200px;
+    transform: translateX(-8px);
+}
+
+.project-folder {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    flex-shrink: 0;
+}
+
+.folder-back {
+    position: absolute;
+    z-index: 0;
+    top: -82px;
+    left: 5px;
+    width: 198px;
+    height: 156px;
+    background: #e7e7e7;
+}
+
+.folder-front {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: #ef96b8;
+    border-radius: 0 25px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.folder-tab {
+    position: absolute;
+    top: -28px;
+    right: 0;
+    width: 76px;
+    height: 56px;
+    background: #ef96b8;
+    border-radius: 25px 25px 0 0;
+}
+
+.folder-front span {
+    position: relative;
+    z-index: 1;
+    font-family: 'Playfair Display', serif;
+    font-size: 110px;
+    line-height: 1;
+    color: #333;
+    transform: translateY(-12px);
+}
+
+/* PORTFOLIO FOOTER */
+
+.portfolio-footer {
+    background: #fff;
+    color: #171717;
+    padding: 64px 4% 24px;
+}
+
+.footer-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    margin-bottom: 50px;
+}
+
+.footer-column h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.footer-column a,
+.footer-bottom a {
+    color: inherit;
+    font-family: 'Poppins', sans-serif;
+    text-decoration: none;
+}
+
+.footer-column a {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.footer-contact-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+}
+
+.footer-icon {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.footer-attribution,
+.footer-attribution a {
+    font-size: 10px;
+}
+
+.footer-column a:hover,
+.footer-bottom a:hover {
+    color: #d95788;
+}
+
+.footer-name {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(8rem, 26vw, 23rem);
+    font-weight: 900;
+    line-height: 0.8;
+    letter-spacing: -0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    margin: 0 0 48px -0.04em;
+}
+
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .portfolio-footer {
+        padding: 48px 24px 20px;
+    }
+
+    .footer-info {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        margin-bottom: 40px;
+    }
+
+    .footer-name {
+        font-size: clamp(6rem, 30vw, 14rem);
+    }
+
+    .footer-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
