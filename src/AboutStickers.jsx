@@ -4,10 +4,10 @@ import StickerPeel from './components/StickerPeel.jsx';
 // width is a share of the page width; x/y are the gaps from the named edges.
 // ratio is the image's height divided by its width.
 const STICKERS = [
-  { name: 'Camera', src: './images/1x/aboutme-04.png', ratio: 288 / 279, width: 0.125, right: 0.04, top: 0.08, rotate: 6 },
-  { name: 'Drink', src: './images/1x/aboutme-05.png', ratio: 389 / 242, width: 0.0975, left: 0.04, top: 0.57, rotate: -5 },
-  { name: 'Heart', src: './images/1x/aboutme-06.png', ratio: 176 / 183, width: 0.0875, right: 0.06, bottom: 0.08, rotate: 8 },
-  { name: 'AI', src: './images/1x/aboutme-07.png', ratio: 212 / 227, width: 0.085, left: 0.04, top: 0.08, rotate: -8 }
+  { name: 'Camera', src: './optimized/images/1x/aboutme-04.webp', ratio: 288 / 279, width: 0.125, right: 0.04, top: 0.08, rotate: 6 },
+  { name: 'Drink', src: './optimized/images/1x/aboutme-05.webp', ratio: 389 / 242, width: 0.0975, left: 0.04, top: 0.57, rotate: -5 },
+  { name: 'Heart', src: './optimized/images/1x/aboutme-06.webp', ratio: 176 / 183, width: 0.0875, right: 0.06, bottom: 0.08, rotate: 8 },
+  { name: 'AI', src: './optimized/images/1x/aboutme-07.webp', ratio: 212 / 227, width: 0.085, left: 0.04, top: 0.08, rotate: -8 }
 ];
 
 const hasWebGL2 = (() => {

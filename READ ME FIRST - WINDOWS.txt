@@ -1,0 +1,29 @@
+RIYA'S PORTFOLIO - WINDOWS
+
+1. Right-click Riya-Portfolio-Windows.zip and choose Extract All.
+2. Open the extracted Riya Portfolio folder.
+3. Double-click Start Portfolio.bat.
+4. Your browser opens the portfolio. Keep the black launcher window open.
+5. Close that window, or press Ctrl+C in it, when finished.
+
+Do not open index.html directly. The launcher serves the finished website
+locally so modules, artwork and music videos work correctly.
+
+The Windows ZIP includes the official portable Node.js runtime for 64-bit
+Windows 10/11. No installation or npm command is needed to view the site.
+All artwork, videos and project downloads are included. An internet connection
+is used for the original web fonts and external profile links.
+
+SOURCE CODE
+The original React/Vite source, package.json and lockfile are included.
+To edit/rebuild, install Node.js LTS with npm, then run:
+  npm ci
+  npm run build
+  npm test
+
+In this ZIP the public folder contains one shared copy of the artwork and
+videos. The launcher serves it alongside the built files in dist. A fresh
+npm run build also produces a conventional self-contained dist folder.
+
+Live website: https://riyasportfolio-five.vercel.app/
+GitHub: https://github.com/kothaririya2007-sudo/riyasportfolio

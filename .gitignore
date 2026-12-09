@@ -6,3 +6,4 @@ dist/
 .env.*
 !.env.example
 *.log
+/Riya-Portfolio-Windows.zip

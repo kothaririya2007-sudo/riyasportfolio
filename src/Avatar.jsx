@@ -5,8 +5,8 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 
 const PaperCrumple = lazy(() => import('./components/PaperCrumple.jsx'));
 
-const NORMAL = '/images/newprofile-21.png';
-const DIZZY = '/images/newprofile-22.png';
+const NORMAL = './images/newprofile-21.png';
+const DIZZY = './images/newprofile-22.png';
 
 export default function Avatar() {
   const [dizzy, setDizzy] = useState(false);

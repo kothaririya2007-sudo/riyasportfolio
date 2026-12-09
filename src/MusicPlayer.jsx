@@ -19,10 +19,9 @@ export default function MusicPlayer() {
   const resumeAfterSeek = useRef(null);
   const playWanted = useRef(null);
   const [videoSources, setVideoSources] = useState({});
-  const cachedSources = useRef({});
   const [active, setActive] = useState(isMusicOpen);
   const [loadError, setLoadError] = useState('');
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [buffering, setBuffering] = useState(false);
   const finishSeekRef = useRef(null);
 
   useEffect(() => {
@@ -33,6 +32,7 @@ export default function MusicPlayer() {
       scrub.current = null;
       videos.current.forEach((video) => video?.pause());
       setPlaying(false);
+      setBuffering(false);
       setActive(false);
     };
     const released = (event) => finishSeekRef.current?.(event);
@@ -48,37 +48,13 @@ export default function MusicPlayer() {
     };
   }, []);
 
-  // Keep each selected local video in memory, so seeking never waits on
-  // interrupted HTTP range requests from an earlier position in the song.
+  // Let the browser stream and seek using HTTP byte ranges. Fetching a whole
+  // video into a Blob delayed playback until tens of megabytes had downloaded.
   useEffect(() => {
-    if (!active || cachedSources.current[top]) return;
+    if (!active) return;
     setLoadError('');
-    const controller = new AbortController();
-    fetch(tracks[top].video, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Video request failed: ${response.status}`);
-        return response.blob();
-      })
-      .then((blob) => {
-        if (controller.signal.aborted) return;
-        const source = URL.createObjectURL(blob);
-        cachedSources.current[top] = source;
-        setVideoSources((sources) => ({ ...sources, [top]: source }));
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError' && !controller.signal.aborted) {
-          setLoadError('Video could not load. Press play to retry.');
-          playWanted.current = null;
-          setStarted(false);
-          setPlaying(false);
-        }
-      });
-    return () => controller.abort();
-  }, [top, active, loadAttempt]);
-
-  useEffect(() => () => {
-    Object.values(cachedSources.current).forEach((source) => URL.revokeObjectURL(source));
-  }, []);
+    setVideoSources((sources) => sources[top] ? sources : { ...sources, [top]: tracks[top].video });
+  }, [top, active]);
 
   const resume = (video) => {
     if (!isMusicOpen() || playWanted.current !== video) return;
@@ -119,6 +95,7 @@ export default function MusicPlayer() {
 
   const changeTrack = (next) => {
     setLoadError('');
+    setBuffering(false);
     scrub.current = null;
     resumeAfterSeek.current = null;
     playWanted.current = null;
@@ -151,12 +128,17 @@ export default function MusicPlayer() {
     if (!video || !isMusicOpen()) return;
     if (loadError) {
       setLoadError('');
-      setLoadAttempt((attempt) => attempt + 1);
+      playWanted.current = video;
+      setStarted(true);
+      setBuffering(true);
+      video.load();
+      return;
     }
     resumeAfterSeek.current = null;
     if (video.paused) {
       playWanted.current = video;
       setStarted(true);
+      setBuffering(video.readyState < 3);
       if (!video.getAttribute('src')) return; // onCanPlay starts it once loaded
       video.play().catch((error) => {
         if (error.name === 'AbortError' || !isMusicOpen() || playWanted.current !== video) return;
@@ -167,6 +149,7 @@ export default function MusicPlayer() {
       });
     } else {
       playWanted.current = null;
+      setBuffering(false);
       video.pause();
     }
   };
@@ -201,7 +184,19 @@ export default function MusicPlayer() {
             ref={(element) => { videos.current[i] = element; }}
             className={`song-card-video${showVideo ? ' is-on' : ''}`}
             src={videoSources[i]}
-            preload={isTop ? 'auto' : 'none'}
+            poster={song.cover}
+            preload={isTop && active ? 'metadata' : 'none'}
+            onWaiting={() => isTop && playWanted.current === videos.current[i] && setBuffering(true)}
+            onPlaying={() => isTop && setBuffering(false)}
+            onError={() => {
+              if (!isTop || !isMusicOpen()) return;
+              playWanted.current = null;
+              resumeAfterSeek.current = null;
+              setLoadError('Video could not load. Press play to retry.');
+              setBuffering(false);
+              setPlaying(false);
+              setStarted(false);
+            }}
             onLoadedMetadata={(event) => isTop && setLength(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
             onDurationChange={(event) => isTop && setLength(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
             onTimeUpdate={(event) => isTop && active && !scrub.current && setTime(event.currentTarget.currentTime)}
@@ -214,6 +209,7 @@ export default function MusicPlayer() {
             }}
             onCanPlay={(event) => {
               const video = event.currentTarget;
+              if (isTop) setBuffering(false);
               if (playWanted.current === video && video.paused && !scrub.current) resume(video);
             }}
             playsInline
@@ -239,6 +235,7 @@ export default function MusicPlayer() {
             }}
           />
           {isTop && loadError && <TiltedCardLayer depth={14}><p className="song-card-error" role="status">{loadError}</p></TiltedCardLayer>}
+          {isTop && buffering && !loadError && <TiltedCardLayer depth={14}><p className="song-card-error" role="status">Loading video…</p></TiltedCardLayer>}
           <TiltedCardLayer depth={14}>
             <span className="song-card-name">{song.title}</span>
           </TiltedCardLayer>

@@ -6,8 +6,8 @@ const area = document.querySelector('.flipbook-area');
 const book = area.querySelector('.book');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const magazine = (n) => `./images/1x/digital edge article final/${n}.png`;
-const kids = (n) => `./images/1x/kidsbook-pages/page-${n}.png`;
+const magazine = (n) => `./optimized/images/1x/digital edge article final/${n}.webp`;
+const kids = (n) => `./optimized/images/1x/kidsbook-pages/page-${n}.webp`;
 
 // Each spread picture is two pages: its left half and its right half.
 const BOOKS = {
