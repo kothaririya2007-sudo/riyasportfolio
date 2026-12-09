@@ -864,7 +864,8 @@ body.modal-open {
 }
 .lamp-switch:focus-visible { outline: 3px solid #d95788; }
 .room-light {
-    overflow: visible;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%);
+    mask-image: linear-gradient(to bottom, transparent, #000 16%);
     transform-origin: 47% 0;
 }
 /* It drops in on its cord the first time you reach Projects, and tugs when switched. */

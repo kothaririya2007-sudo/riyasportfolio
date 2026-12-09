@@ -36,67 +36,6 @@ test('Home targets the page top, including the mobile header', () => {
   assert.doesNotMatch(html, /<main\s+id="home">/);
 });
 
-function lampLayoutFixture() {
-  const frames = [];
-  const observers = [];
-  let points = '';
-  const scene = { left: 0, top: -180 };
-  const shelf = { left: 24, right: 351, top: 340, height: 37 };
-  const layout = { left: '30px', top: '0px', height: '293.565789px' };
-  const roomScene = { getBoundingClientRect: () => scene };
-  const roomShelf = { getBoundingClientRect: () => shelf, addEventListener() {} };
-  const context = vm.createContext({
-    lamp: { viewBox: { baseVal: { height: 2479 } } },
-    lampCone: { setAttribute: (name, value) => { assert.equal(name, 'points'); points = value; } },
-    roomScene, roomShelf,
-    getComputedStyle: () => layout,
-    requestAnimationFrame: callback => { frames.push(callback); return frames.length; },
-    ResizeObserver: class {
-      constructor(callback) { observers.push(callback); }
-      observe() {}
-    }
-  });
-  const begin = html.indexOf('    function lampConePoints(');
-  const end = html.indexOf("    lampSwitch.addEventListener('click'", begin);
-  assert.ok(begin > 0 && end > begin);
-  vm.runInContext(html.slice(begin, end), context);
-  return { frames, observers, scene, shelf, layout, points: () => points, flush: () => frames.splice(0).forEach(frame => frame()) };
-}
-
-test('lamp beam reaches the shelf surface after resizing and scrolling', () => {
-  const f = lampLayoutFixture();
-  for (const [height, left, right, top, scrollTop] of [
-    [293.565789, 24, 351, 340, -180],
-    [250.5, 24, 296, 270, -100],
-    [800, 320, 1100, 650, 0]
-  ]) {
-    f.layout.height = `${height}px`;
-    Object.assign(f.shelf, { left, right, top });
-    f.scene.top = scrollTop;
-    f.observers[0]();
-    f.flush();
-    const points = f.points().split(' ').map(point => point.split(',').map(Number));
-    const scale = height / 2479;
-    assert.deepEqual(points.slice(0, 2), [[268, 945], [626, 945]], 'the shade must stay unchanged');
-    assert.ok(Math.abs(points[2][0] * scale + 30 - right) < 0.001);
-    assert.ok(Math.abs(points[3][0] * scale + 30 - left) < 0.001);
-    assert.ok(Math.abs(points[2][1] * scale + scrollTop - (top + f.shelf.height * 0.25)) < 0.001);
-  }
-});
-
-test('lamp layout batches resize events and tolerates a temporarily hidden scene', () => {
-  const f = lampLayoutFixture();
-  for (let i = 0; i < 10; i++) f.observers[0]();
-  assert.equal(f.frames.length, 1);
-  f.layout.height = '0px';
-  f.flush();
-  assert.equal(f.points(), '', 'a hidden scene must not produce infinite coordinates');
-  f.layout.height = '800px';
-  f.observers[0]();
-  f.flush();
-  assert.ok(f.points().startsWith('268,945 626,945 '));
-});
-
 function backdropFixture() {
   const callbacks = new Map();
   const overlay = { addEventListener: (name, callback, capture) => callbacks.set(name, { callback, capture }) };

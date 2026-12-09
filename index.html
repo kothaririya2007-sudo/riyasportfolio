@@ -90,17 +90,8 @@
 <section class="projects room-projects" id="projects">
     <div class="project-grid room-scene" aria-label="A room with an interactive bookshelf">
         <svg class="room-light" viewBox="0 0 950 2479" aria-hidden="true">
-            <defs>
-                <linearGradient id="lamp-cord-fade" x1="0" y1="0" x2="0" y2="397" gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stop-color="white" stop-opacity="0"/>
-                    <stop offset="1" stop-color="white"/>
-                </linearGradient>
-                <mask id="lamp-head-mask" x="0" y="0" width="950" height="1100" maskUnits="userSpaceOnUse">
-                    <rect width="950" height="1100" fill="url(#lamp-cord-fade)"/>
-                </mask>
-            </defs>
             <polygon class="lamp-cone" points="268,945 626,945 950,2479 0,2479"/>
-            <g class="lamp-head" mask="url(#lamp-head-mask)">
+            <g class="lamp-head">
                 <ellipse class="lamp-bulb" cx="447.5" cy="869.5" rx="186" ry="191.5"/>
                 <polygon points="439,519 475,519 841,945 73,945" fill="rgb(46,59,72)" fill-opacity="0.77"/>
                 <path class="lamp-bulb-inside" d="M276.5,945 C265.5,921 261.5,896 261.5,869.5 C261.5,764 344.7,678 447.5,678 C550.3,678 633.5,764 633.5,869.5 C633.5,896 628.5,921 618.5,945 Z"/>
@@ -325,37 +316,6 @@
     // Lamp: hovering gives a soft glow, a click switches it fully on, another switches it off.
     const lamp = document.querySelector('.room-light');
     const lampSwitch = document.querySelector('.lamp-switch');
-    const lampCone = lamp.querySelector('.lamp-cone');
-    const roomScene = document.querySelector('.room-scene');
-    const roomShelf = document.querySelector('.room-shelf');
-
-    // Project the shelf surface into the lamp's drawing without moving its shade.
-    // Use layout coordinates so its drop/swing animation cannot distort the beam.
-    function lampConePoints(shelf, origin, scale) {
-        const left = (shelf.left - origin.x) / scale;
-        const right = (shelf.right - origin.x) / scale;
-        const bottom = Math.max(946, (shelf.top + shelf.height * 0.25 - origin.y) / scale);
-        return `268,945 626,945 ${right},${bottom} ${left},${bottom}`;
-    }
-    let lampLayoutFrame = 0;
-    const resizeLampCone = () => {
-        if (lampLayoutFrame) return;
-        lampLayoutFrame = requestAnimationFrame(() => {
-            lampLayoutFrame = 0;
-            const layout = getComputedStyle(lamp);
-            const scale = parseFloat(layout.height) / lamp.viewBox.baseVal.height;
-            if (!(scale > 0)) return;
-            const scene = roomScene.getBoundingClientRect();
-            lampCone.setAttribute('points', lampConePoints(roomShelf.getBoundingClientRect(), {
-                x: scene.left + parseFloat(layout.left),
-                y: scene.top + parseFloat(layout.top)
-            }, scale));
-        });
-    };
-    const lampLayoutObserver = new ResizeObserver(resizeLampCone);
-    [roomScene, roomShelf].forEach((element) => lampLayoutObserver.observe(element));
-    roomShelf.addEventListener('load', resizeLampCone);
-    resizeLampCone();
     lampSwitch.addEventListener('click', () => {
         const on = lamp.classList.toggle('is-on');
         lamp.classList.toggle('is-off', !on); // stay dark until the pointer leaves
