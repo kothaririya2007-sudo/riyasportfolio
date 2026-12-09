@@ -870,9 +870,9 @@ body.modal-open {
 }
 /* It drops in on its cord the first time you reach Projects, and tugs when switched. */
 .room-light { rotate: calc(var(--sway, 0deg) + var(--shake, 0deg)); }
-.room-plant { transform-origin: 50% 100%; translate: var(--sway-shift, 0px) 0; rotate: calc(var(--sway, 0deg) * .55 + var(--shake, 0deg)); }
-.room-books { translate: var(--sway-shift, 0px) 0; }
-.room-book { transform-origin: bottom center; rotate: calc(var(--sway, 0deg) * .4 + var(--shake, 0deg)); }
+/* Bottom-anchored objects lean in the hanging lamp's direction at a smaller angle. */
+.room-plant { transform-origin: 50% 100%; rotate: calc(var(--sway, 0deg) * -.7 + var(--shake, 0deg)); }
+.room-book { transform-origin: bottom center; rotate: calc(var(--sway, 0deg) * -.65 + var(--shake, 0deg)); }
 .room-light.is-waiting { transform: translateY(-48%); }
 .room-light.is-dropping { animation: lamp-drop 1.8s ease-out; }
 .room-light.is-tugged { animation: lamp-tug 700ms ease-out; }
@@ -1003,6 +1003,14 @@ body.modal-open {
     /* A quarter of the distance from the shelf's underside to the pink strip. */
     --gap-pull: calc((50vh - .3222 * min(100vh, 91.67vw) + 150px) * .25);
     --gap-pull: calc((50dvh - .3222 * min(100dvh, 91.67vw) + 150px) * .25);
+}
+@media (max-width: 1024px) {
+    :root {
+        --gap-pull: calc((50vh - .3222 * min(100vh, 91.67vw) + 150px) * .5);
+        --gap-pull: calc((50dvh - .3222 * min(100dvh, 91.67vw) + 150px) * .5);
+    }
+    /* The strip can overlap the room's empty bottom area on taller screens. */
+    .projects.room-projects::after { height: max(0px, calc(150px - var(--gap-pull))); }
 }
 .ball-pit {
     margin-top: calc(-1 * var(--gap-pull));

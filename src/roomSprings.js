@@ -13,7 +13,6 @@ const tick = (now) => {
     s.angle = Math.max(-s.max, Math.min(s.max, s.angle + s.speed * dt));
     const settled = Math.abs(s.angle) < 0.02 && Math.abs(s.speed) < 0.1;
     el.style.setProperty(s.name, settled ? '0deg' : s.angle.toFixed(3) + 'deg');
-    if (s.name === '--sway') el.style.setProperty('--sway-shift', (settled ? 0 : -s.angle * 0.3).toFixed(3) + 'cqw');
     if (settled) springs.delete(el);
   }
   frame = springs.size ? requestAnimationFrame(tick) : 0;
