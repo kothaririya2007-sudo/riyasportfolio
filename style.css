@@ -1444,9 +1444,9 @@ body.dark-mode .nav-link:focus-visible { background-color: #505057; }
 body.dark-mode .nav-link:hover,
 body.dark-mode .nav-link:focus-visible { color: #fff; }
 body.dark-mode .nav-link:focus-visible { outline-color: #fff; }
-body.dark-mode nav .get-started { background: #202126; color: #fff; }
+body.dark-mode nav .get-started,
 body.dark-mode nav .get-started:hover,
-body.dark-mode nav .get-started:focus-visible { background: #d95788; color: #fff; }
+body.dark-mode nav .get-started:focus-visible { background: #da5788; color: #fff; }
 
 body.dark-mode main { background: #222326; }
 body.dark-mode main::after {
