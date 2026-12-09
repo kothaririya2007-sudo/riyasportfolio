@@ -1011,6 +1011,8 @@ body.modal-open {
     }
     /* The strip can overlap the room's empty bottom area on taller screens. */
     .projects.room-projects::after { height: max(0px, calc(150px - var(--gap-pull))); }
+    /* Paint the footer above the room background below the raised pink strip. */
+    .portfolio-footer { position: relative; z-index: 2; }
 }
 .ball-pit {
     margin-top: calc(-1 * var(--gap-pull));
