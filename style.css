@@ -870,8 +870,9 @@ body.modal-open {
 }
 /* It drops in on its cord the first time you reach Projects, and tugs when switched. */
 .room-light { rotate: calc(var(--sway, 0deg) + var(--shake, 0deg)); }
-.room-plant { transform-origin: 50% 100%; rotate: calc(var(--sway, 0deg) * .3 + var(--shake, 0deg)); }
-.room-book { transform-origin: bottom center; rotate: calc(var(--sway, 0deg) * .18 + var(--shake, 0deg)); }
+.room-plant { transform-origin: 50% 100%; translate: var(--sway-shift, 0px) 0; rotate: calc(var(--sway, 0deg) * .55 + var(--shake, 0deg)); }
+.room-books { translate: var(--sway-shift, 0px) 0; }
+.room-book { transform-origin: bottom center; rotate: calc(var(--sway, 0deg) * .4 + var(--shake, 0deg)); }
 .room-light.is-waiting { transform: translateY(-48%); }
 .room-light.is-dropping { animation: lamp-drop 1.8s ease-out; }
 .room-light.is-tugged { animation: lamp-tug 700ms ease-out; }
