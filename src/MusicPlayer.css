@@ -74,6 +74,12 @@
 
 .song-card .tilted-card__front { background: #000; }
 
+/* Keep covers, video and overlays clipped during 3D swipes on mobile Safari. */
+.song-card .tilted-card__face {
+    -webkit-clip-path: inset(0 round var(--tc-radius));
+    clip-path: inset(0 round var(--tc-radius));
+}
+
 .song-card-video {
     position: absolute;
     z-index: 1;
@@ -83,6 +89,7 @@
     object-fit: cover;
     object-position: center;
     background: #000;
+    border-radius: var(--tc-radius);
     opacity: 0;
     pointer-events: none;
 }

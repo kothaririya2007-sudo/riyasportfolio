@@ -864,8 +864,7 @@ body.modal-open {
 }
 .lamp-switch:focus-visible { outline: 3px solid #d95788; }
 .room-light {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%);
-    mask-image: linear-gradient(to bottom, transparent, #000 16%);
+    overflow: visible;
     transform-origin: 47% 0;
 }
 /* It drops in on its cord the first time you reach Projects, and tugs when switched. */
@@ -1349,6 +1348,9 @@ html.ball-held, html.ball-held * { cursor: grabbing !important; }
     .project-card--wide { grid-column: auto; }
     .project-card { padding: 18px; border-width: 0; }
     .projects.room-projects { height: 100vh; height: 100dvh; padding: 0; }
+    .room-display { transform: scale(.9); }
+    /* Center the shelf's actual midpoint and carry its books/plant with it. */
+    .room-stage { transform: translate(-50.85%, -50%); }
     .project-overlay { overflow-y: auto; }
     .project-modal {
         padding: 72px 24px 28px;
@@ -1380,6 +1382,11 @@ html.ball-held, html.ball-held * { cursor: grabbing !important; }
 
     .footer-name {
         font-size: clamp(5rem, 28vw, 14rem);
+    }
+    .footer-name > span {
+        font-variation-settings: 'opsz' 64, 'wght' 100, 'wdth' 25, 'ital' 0;
+        -webkit-font-smoothing: antialiased;
+        will-change: auto;
     }
 
     .footer-bottom {
