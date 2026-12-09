@@ -1,0 +1,53 @@
+RIYA'S PORTFOLIO
+================
+
+Do this once at home, before the day you present.
+
+
+OPEN THE WEBSITE
+----------------
+1. Double-click the zip file to unzip it. Open the "Riya-Portfolio" folder.
+2. Double-click "Start Portfolio.command".
+3. The website opens in your browser. Keep the black window open while you
+   use it. Close it when you are done.
+
+Do NOT double-click "index.html". It will look broken that way.
+
+If your Mac says it "cannot be opened" or "was not opened":
+1. Open the Terminal app (press Command + Space, type Terminal, press Return).
+2. Type the word  bash  and then one space. Do not press Return yet.
+3. Drag the "Start Portfolio.command" file into the Terminal window.
+4. Press Return.
+
+Connect to the internet so the fonts look right.
+Use Google Chrome if you have it.
+
+
+SHOW THE CODE
+-------------
+1. Install Visual Studio Code (free): https://code.visualstudio.com
+2. Open it, then drag the whole "Riya-Portfolio" folder onto its window.
+
+Where things are:
+    index.html          the page and its basic interactions
+    style.css           colours, layout and animations
+    src/MusicPlayer.jsx the song cards
+    src/ConnectBalls.jsx  the bouncing balls
+    src/Avatar.jsx      the face you can crumple and throw
+    src/flipbook.js     the page-turning books
+    src/components/     ready-made effects from reactbits.dev (some adjusted)
+    public/             pictures and videos
+
+The site is built with HTML, CSS, JavaScript and React, using Vite.
+("dist" is the finished website that gets made from all of the above.)
+
+
+ONLY IF YOUR TEACHER WANTS TO SEE IT BUILT FROM THE CODE
+--------------------------------------------------------
+1. Install Node.js (the LTS button): https://nodejs.org
+2. In Visual Studio Code, choose Terminal > New Terminal.
+3. Type this and press Return (needs internet, takes about a minute):
+       npm install
+4. Then type this and press Return:
+       npm run dev
+5. Hold Command and click the link that appears.

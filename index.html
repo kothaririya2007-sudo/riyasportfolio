@@ -7,52 +7,69 @@
     <title>My Portfolio</title>
     <link rel="stylesheet" href="style.css">
 
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400&family=Playfair+Display&family=Poppins:wght@400;500;600;700&family=Roboto+Flex:ital,opsz,wdth,wght@0,8..144,25..151,100..1000;1,8..144,25..151,100..1000&family=Source+Serif+4:opsz,wght@8..60,200..900&display=swap" rel="stylesheet">
 </head>
 
-<body>
+<body id="home">
 
     <!-- Navigation Bar -->
     <header>
         <div class="logo">
-    <img src="./images/1x/profile.png"
-         alt="My Profile"
-         class="avatar">
+            <div class="avatar" id="avatar-root">
+                <img class="avatar-still" src="/images/newprofile-21.png" alt="">
+            </div>
 </div>
 
         <nav>
-            <a href="#home">Home</a>
-            <a href="#projects">Projects</a>
-            <a href="#contact">Contact Me</a>
+            <a class="nav-link" href="#home">Home</a>
+            <a class="nav-link" href="#projects">Projects</a>
+            <a class="nav-link" href="#contact">Contact Me</a>
             <a href="#contact" class="get-started">GET STARTED</a>
         </nav>
     </header>
 
     <!-- Main Hero Section -->
-    <main id="home">
+    <main>
 
         <div class="portfolio">
 
-            <span class="letter">P</span>
+            <span class="letter letter--p">P</span>
 
             <!-- ON OFF Switch -->
-            <div class="switch">
-                <div class="on">ON</div>
-                <div class="off">OFF</div>
-            </div>
+            <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode">
+                <span class="switch-thumb" aria-hidden="true"></span>
+                <span class="on" aria-hidden="true">ON</span>
+                <span class="off" aria-hidden="true">OFF</span>
+            </button>
 
-            <span class="letter">R</span>
-            <span class="letter">T</span>
-            <span class="letter">F</span>
+            <span class="letter letter--r">R</span>
+            <span class="letter letter--t">t</span>
+            <span class="title-break" aria-hidden="true"></span>
+            <span class="letter letter--f">f</span>
 
             <!-- Flip Phone Illustration -->
-            <img class="flip-phone" src="./images/1x/phone.png" alt="Pink illustrated flip phone">
+            <button
+                class="phone-trigger"
+                type="button"
+                aria-label="Open About Me"
+                aria-haspopup="dialog"
+                aria-controls="about-overlay"
+            >
+                <img class="flip-phone" src="/images/1x/phone.png" alt="Pink illustrated flip phone">
+            </button>
 
-            <span class="letter">L</span>
-            <span class="letter">i</span>
+            <span class="letter letter--l">L</span>
+            <span class="letter letter--i">i</span>
 
             <!-- iPod Illustration -->
-            <div class="ipod">
+            <div
+                class="ipod music-trigger"
+                role="button"
+                tabindex="0"
+                aria-label="Open music player"
+                aria-haspopup="dialog"
+                aria-controls="music-overlay"
+            >
                 <span class="ipod-star left">★</span>
                 <span class="ipod-star right">★</span>
 
@@ -70,78 +87,103 @@
         </div>
 
     </main>
-<section class="projects" id="projects">
-    <h2 class="projects-title">Projects</h2>
+<section class="projects room-projects" id="projects">
+    <div class="project-grid room-scene" aria-label="A room with an interactive bookshelf">
+        <svg class="room-light" viewBox="0 0 950 2479" aria-hidden="true">
+            <polygon class="lamp-cone" points="268,945 626,945 950,2479 0,2479"/>
+            <g class="lamp-head">
+                <ellipse class="lamp-bulb" cx="447.5" cy="869.5" rx="186" ry="191.5"/>
+                <polygon points="439,519 475,519 841,945 73,945" fill="rgb(46,59,72)" fill-opacity="0.77"/>
+                <path class="lamp-bulb-inside" d="M276.5,945 C265.5,921 261.5,896 261.5,869.5 C261.5,764 344.7,678 447.5,678 C550.3,678 633.5,764 633.5,869.5 C633.5,896 628.5,921 618.5,945 Z"/>
+                <rect x="439" y="0" width="36" height="678" fill="rgb(46,59,72)"/>
+            </g>
+        </svg>
+        <!-- Stays still while the lamp swings, so the pointer never slips off it. -->
+        <div class="lamp-box"><button class="lamp-switch" type="button" aria-label="Lamp" aria-pressed="false"></button></div>
+        <div class="room-display">
+        <div class="room-stage">
+        <h1 class="room-projects-label">Projects</h1>
+        <img class="room-plant" src="/images/1x/room.png-18.png" alt="Decorative plant">
+        <img class="room-shelf" src="/images/1x/room.png-19.png" alt="" aria-hidden="true">
 
-    <div class="project-list">
-        <article class="project-folder" aria-label="Project 1">
-            <div class="folder-back"></div>
-            <div class="folder-front">
-                <div class="folder-tab"></div>
-                <span>01</span>
-            </div>
-        </article>
-
-        <article class="project-folder" aria-label="Project 2">
-            <div class="folder-back"></div>
-            <div class="folder-front">
-                <div class="folder-tab"></div>
-                <span>02</span>
-            </div>
-        </article>
-
-        <article class="project-folder" aria-label="Project 3">
-            <div class="folder-back"></div>
-            <div class="folder-front">
-                <div class="folder-tab"></div>
-                <span>03</span>
-            </div>
-        </article>
-
-        <article class="project-folder" aria-label="Project 4">
-            <div class="folder-back"></div>
-            <div class="folder-front">
-                <div class="folder-tab"></div>
-                <span>04</span>
-            </div>
-        </article>
+        <div class="room-books" role="group" aria-label="Bookshelf projects">
+            <button class="room-book room-book--13 project-card" type="button" data-project="0" aria-label="Open project 01: Digital Edge">
+                <img src="/images/1x/room.png-13.png" alt="Room 13 book">
+            </button>
+            <div class="room-book room-book--14" aria-hidden="true"><img src="/images/1x/room.png-14.png" alt=""></div>
+            <button class="room-book room-book--15 project-card" type="button" data-project="1" aria-label="Open project 02">
+                <img src="/images/1x/room.png-15.png" alt="Room 15 book">
+            </button>
+            <div class="room-book room-book--16" aria-hidden="true"><img src="/images/1x/room.png-16.png" alt=""></div>
+            <button class="room-book room-book--17 project-card" type="button" data-project="2" aria-label="Open project 03">
+                <img src="/images/1x/newbooks-17.png" alt="Room 17 book">
+            </button>
+        </div>
+        </div>
+        </div>
     </div>
 </section>
 
-<footer class="portfolio-footer">
+<div class="ball-pit" id="ball-pit-root" aria-hidden="true"></div>
+
+<div class="connect-marquee" role="region" aria-label="Let's Connect">
+    <div class="connect-marquee-track" aria-hidden="true">
+        <div class="connect-marquee-group">
+            <span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt="">
+        </div>
+        <div class="connect-marquee-group">
+            <span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt=""><span>Let's Connect</span><img class="connect-marquee-profile" src="/images/1x/profile.png" alt="">
+        </div>
+    </div>
+</div>
+
+<footer class="portfolio-footer" id="contact">
     <div class="footer-info">
         <div class="footer-column">
-            <h2>Say hello</h2>
-            <p class="footer-contact-line">
-                <img
-                    class="footer-icon"
-                    src="https://cdn-icons-png.flaticon.com/512/18154/18154191.png"
-                    alt=""
-                >
-                <span>mail:</span>
-                <a href="mailto:kothaririya2007@gmail.com">kothaririya2007@gmail.com</a>
-            </p>
-        </div>
-
-        <div class="footer-column">
-            <h2>Connect</h2>
-            <p class="footer-contact-line">
-                <img
-                    class="footer-icon"
-                    src="https://images.rawpixel.com/image_png_800/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdjk4Mi1kMS0xMC5wbmc.png"
-                    alt=""
-                >
-                <span>linkedin:</span>
+            <h2>Contacts</h2>
+            <div class="footer-contact-items">
+                <p class="footer-contact-line">
+                    <img
+                        class="footer-icon"
+                        src="https://cdn-icons-png.flaticon.com/512/18154/18154191.png"
+                        alt=""
+                    >
+                    <span>Mail:</span>
+                    <a href="mailto:kothaririya2007@gmail.com">kothaririya2007@gmail.com</a>
+                </p>
                 <a
+                    class="footer-contact-line"
                     href="https://www.linkedin.com/in/riya-kothari-5a23ba383?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_ios"
                     target="_blank"
                     rel="noopener noreferrer"
-                >View my profile</a>
-            </p>
+                    aria-label="Riya Kothari on LinkedIn"
+                >
+                    <img
+                        class="footer-icon"
+                        src="/images/linkedin.svg"
+                        alt=""
+                    >
+                    <span>LinkedIn</span>
+                </a>
+                <a
+                    class="footer-contact-line"
+                    href="https://www.behance.net/riyakothari12"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Riya Kothari on Behance"
+                >
+                    <img
+                        class="footer-icon footer-icon--behance"
+                        src="/images/1x/behance.png"
+                        alt=""
+                    >
+                    <span>Behance</span>
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="footer-name" aria-label="Riya">riya</div>
+    <div class="footer-name text-pressure-title" aria-label="Riya">riya</div>
 
     <div class="footer-bottom">
         <small>© 2026 Riya Kothari. All rights reserved.</small>
@@ -149,5 +191,663 @@
         <a href="#home">Back to top</a>
     </div>
 </footer>
+
+<div class="about-overlay" id="about-overlay" hidden>
+    <section class="about-modal" role="dialog" aria-modal="true" aria-label="About me">
+        <div class="about-pages">
+            <!-- One pink scene: scrolling fades the introduction and brings in the hobbies. -->
+            <div class="about-track">
+                <div class="about-stage">
+                    <section class="about-page about-page--pink" aria-label="About me">
+                        <img
+                            class="about-modal-image"
+                            loading="lazy"
+                            decoding="async"
+                            src="/images/1x/aboutme08png.png"
+                            alt="About me introduction for Riya"
+                        >
+                        <p class="about-sticker-hint">(drag the stickers around &lt;3)</p>
+                        <div class="about-stickers" id="about-stickers-root"></div>
+                    </section>
+                    <section class="about-outside" aria-label="Things I do outside of work">
+                        <h2 class="about-pop about-outside-title"><img src="/images/about-outside-title.png" alt="things i do outside of work" loading="lazy" decoding="async"></h2>
+                        <ul class="about-hobbies">
+                        <li class="about-pop about-hobby">
+                            <span class="about-hobby-art"><img src="/images/about-football.png" alt="" style="width: 7.4cqw" loading="lazy" decoding="async"></span>
+                            <h3>Football</h3>
+                            <p>Chasing the ball and enjoying the game. A little friendly competition keeps me moving.</p>
+                        </li>
+                        <li class="about-pop about-hobby">
+                            <span class="about-hobby-art"><img src="/images/about-coffee.png" alt="" style="width: 5.8cqw" loading="lazy" decoding="async"></span>
+                            <h3>Iced coffee</h3>
+                            <p>Powered by iced coffee and caf&eacute; breaks. Always room for one more sip.</p>
+                        </li>
+                        <li class="about-pop about-hobby">
+                            <span class="about-hobby-art"><img src="/images/about-window.png" alt="" style="width: 8cqw" loading="lazy" decoding="async"></span>
+                            <h3>Travel</h3>
+                            <p>Collecting new places and little adventures. Window seat, please!</p>
+                        </li>
+                        </ul>
+                    </section>
+                    <button class="about-scroll-next" type="button" aria-label="Scroll to things I do outside of work"></button>
+                </div>
+            </div>
+        </div>
+        <button class="about-modal-close" type="button" aria-label="Close About Me">×</button>
+    </section>
+</div>
+
+<div class="music-overlay" id="music-overlay" hidden>
+    <section class="music-player" role="dialog" aria-modal="true" aria-label="Music player">
+        <button class="music-close" type="button" aria-label="Close music player">×</button>
+        <div id="music-root"></div>
+    </section>
+</div>
+
+<div class="project-overlay" id="project-overlay" hidden>
+    <section class="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+        <div class="project-modal-copy">
+            <p class="project-modal-eyebrow">PROJECT <span class="project-modal-number">01</span></p>
+            <h2 id="project-modal-title">Project preview</h2>
+            <p class="project-modal-description">Your project story and details will go here. This preview is ready for the images and content you’ll share.</p>
+        </div>
+        <div class="project-modal-visual">
+            <div class="project-modal-visual-placeholder" role="img" aria-label="Placeholder for project image">Project image goes here</div>
+            <p class="project-modal-project-two-eyebrow" hidden>PROJECT 02</p>
+            <img class="project-modal-project-two-logo" src="/images/1x/logo.png" alt="Project 02 logo" loading="lazy" decoding="async" hidden>
+            <img class="project-modal-project-two-art" src="/images/1x/play.png" alt="Project 02 play artwork" loading="lazy" decoding="async" hidden>
+            <div class="project-two-boxes" role="group" aria-label="Additional Project 2 artwork" hidden>
+                <div class="project-two-box"><img src="/images/1x/Artboard 4.png" alt="Artboard 4" loading="lazy" decoding="async"></div>
+                <div class="project-two-box"><img src="/images/1x/Artboard 9.png" alt="Artboard 9" loading="lazy" decoding="async"></div>
+                <div class="project-two-box"><img src="/images/1x/play-06.png" alt="Play artwork 6" loading="lazy" decoding="async"></div>
+            </div>
+            <div class="flipbook-area" hidden>
+                <div class="book is-closed" role="group" tabindex="0" aria-label="Flipbook"></div>
+                <p class="flipbook-hint">Click to open · drag a corner to turn</p>
+            </div>
+        </div>
+        <button class="project-scroll-next" type="button" aria-label="Scroll down to more pictures" hidden></button>
+        <button class="project-modal-close" type="button" aria-label="Close project preview">×</button>
+    </section>
+</div>
+
+<div class="project-eye-cursor" aria-hidden="true">
+    <span class="project-eye"><span class="project-eye-pupil"></span></span>
+    <span class="project-eye"><span class="project-eye-pupil"></span></span>
+</div>
+
+<script>
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const themeToggle = document.querySelector('.switch');
+    let darkModeIsOn = false;
+    try {
+        darkModeIsOn = localStorage.getItem('portfolio-theme') === 'dark';
+    } catch {}
+
+    function setDarkMode(isOn) {
+        darkModeIsOn = isOn;
+        document.body.classList.toggle('dark-mode', isOn);
+        themeToggle.setAttribute('aria-checked', String(isOn));
+        themeToggle.setAttribute('aria-label', isOn ? 'Switch to light mode' : 'Switch to dark mode');
+        try {
+            localStorage.setItem('portfolio-theme', isOn ? 'dark' : 'light');
+        } catch {}
+    }
+
+    setDarkMode(darkModeIsOn);
+    // Crossfade the whole page (images and gradients included) between themes.
+    themeToggle.addEventListener('click', () => {
+        const next = !darkModeIsOn;
+        const root = document.documentElement;
+        root.classList.add('theme-switching');
+        if (!document.startViewTransition || reducedMotion.matches) {
+            if (!reducedMotion.matches) root.classList.remove('theme-switching');
+            setDarkMode(next);
+            void document.body.offsetWidth;
+            root.classList.remove('theme-switching');
+            return;
+        }
+        const transition = document.startViewTransition(() => setDarkMode(next));
+        // The browser skips the fade if the tab is hidden; the theme still changes.
+        transition.ready.catch(() => {});
+        transition.finished.finally(() => root.classList.remove('theme-switching'));
+    });
+
+    // Lamp: hovering gives a soft glow, a click switches it fully on, another switches it off.
+    const lamp = document.querySelector('.room-light');
+    const lampSwitch = document.querySelector('.lamp-switch');
+    lampSwitch.addEventListener('click', () => {
+        const on = lamp.classList.toggle('is-on');
+        lamp.classList.toggle('is-off', !on); // stay dark until the pointer leaves
+        lampSwitch.setAttribute('aria-pressed', on);
+        lamp.classList.remove('is-waiting', 'is-dropping', 'is-tugged');
+        lamp.getBoundingClientRect(); // restart the tug
+        lamp.classList.add('is-tugged');
+    });
+    lampSwitch.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') lamp.classList.add('is-hover');
+    });
+    lampSwitch.addEventListener('pointerleave', () => lamp.classList.remove('is-hover', 'is-off'));
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        lamp.classList.add('is-waiting');
+        new IntersectionObserver(([entry], watcher) => {
+            if (!entry.isIntersecting) return;
+            lamp.classList.replace('is-waiting', 'is-dropping');
+            watcher.disconnect();
+        }, { threshold: 0.45 }).observe(document.querySelector('#projects'));
+    }
+
+    const phoneTrigger = document.querySelector('.phone-trigger');
+    const aboutOverlay = document.querySelector('#about-overlay');
+    const aboutPages = document.querySelector('.about-pages');
+    const aboutIntro = document.querySelector('.about-page--pink');
+    const aboutPops = document.querySelectorAll('.about-pop');
+    const aboutPopAt = [0.3, 0.46, 0.64, 0.82]; // title, then each hobby
+    const nextAboutPageButton = document.querySelector('.about-scroll-next');
+    const aboutCloseButton = document.querySelector('.about-modal-close');
+
+    const musicTrigger = document.querySelector('.music-trigger');
+    const musicOverlay = document.querySelector('#music-overlay');
+    const musicCloseButton = document.querySelector('.music-close');
+    const originalPagePaddingRight = document.body.style.paddingRight;
+    let activeModalOverlay = null;
+    const modalInertState = new Map();
+
+    function lockPageForModal(overlay) {
+        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+        if (!activeModalOverlay && scrollbarWidth > 0) document.body.style.paddingRight = scrollbarWidth + 'px';
+        activeModalOverlay = overlay;
+        for (const child of document.body.children) {
+            if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE') continue;
+            if (!modalInertState.has(child)) modalInertState.set(child, child.inert);
+            child.inert = child !== overlay;
+        }
+        document.body.classList.add('modal-open');
+    }
+
+    function unlockPageForModal(overlay) {
+        if (activeModalOverlay !== overlay) return;
+        activeModalOverlay = null;
+        for (const [element, inert] of modalInertState) element.inert = inert;
+        modalInertState.clear();
+        document.body.classList.remove('modal-open');
+        document.body.style.paddingRight = originalPagePaddingRight;
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' || !activeModalOverlay) return;
+        const focusable = Array.from(activeModalOverlay.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter((element) => element.tabIndex >= 0 && !element.closest('[inert], [hidden]') &&
+            element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden');
+        if (!focusable.length) { event.preventDefault(); return; }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!activeModalOverlay.contains(document.activeElement) ||
+            (!event.shiftKey && document.activeElement === last) ||
+            (event.shiftKey && document.activeElement === first)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+        }
+    }, true);
+
+    function openMusicPlayer() {
+        musicOverlay.hidden = false;
+        lockPageForModal(musicOverlay);
+        document.dispatchEvent(new Event('portfolio:music-open'));
+        musicCloseButton.focus();
+    }
+
+    function closeMusicPlayer() {
+        document.dispatchEvent(new Event('portfolio:music-close'));
+        musicOverlay.hidden = true;
+        musicOverlay.querySelectorAll('video').forEach((video) => video.pause());
+        unlockPageForModal(musicOverlay);
+        musicTrigger.focus();
+    }
+
+    musicCloseButton.addEventListener('click', closeMusicPlayer);
+    musicTrigger.addEventListener('click', openMusicPlayer);
+    musicTrigger.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openMusicPlayer();
+        }
+    });
+    // Capture the initial press even if a draggable child stops propagation.
+    // Releasing a seek bar, sticker or page on the backdrop must not close it.
+    function closeOnBackdrop(overlay, close) {
+        let pressedBackdrop = false;
+        overlay.addEventListener('pointerdown', (event) => {
+            pressedBackdrop = event.target === overlay;
+        }, true);
+        overlay.addEventListener('pointercancel', () => { pressedBackdrop = false; }, true);
+        overlay.addEventListener('click', (event) => {
+            const shouldClose = event.target === overlay && pressedBackdrop;
+            pressedBackdrop = false;
+            if (shouldClose) close();
+        });
+    }
+    closeOnBackdrop(musicOverlay, closeMusicPlayer);
+    function paintAbout() {
+        const range = aboutPages.scrollHeight - aboutPages.clientHeight;
+        const progress = range > 0 ? aboutPages.scrollTop / range : 0;
+        const fade = Math.min(1, progress / 0.32);
+        aboutIntro.style.opacity = 1 - fade;
+        aboutIntro.style.visibility = fade === 1 ? 'hidden' : '';
+        aboutIntro.style.transform = fade && !reducedMotion.matches
+            ? `translateY(${fade * -6}%) scale(${1 - fade * 0.06})`
+            : '';
+        aboutPops.forEach((item, index) => item.classList.toggle('is-in', progress >= aboutPopAt[index]));
+        const done = progress > 0.95;
+        nextAboutPageButton.classList.toggle('is-done', done);
+        nextAboutPageButton.tabIndex = done ? -1 : 0;
+        nextAboutPageButton.setAttribute('aria-hidden', String(done));
+        if (done && document.activeElement === nextAboutPageButton) aboutCloseButton.focus({ preventScroll: true });
+    }
+
+    aboutPages.addEventListener('scroll', paintAbout, { passive: true });
+    nextAboutPageButton.addEventListener('click', () => {
+        aboutPages.scrollTo({
+            top: aboutPages.scrollHeight,
+            behavior: reducedMotion.matches ? 'auto' : 'smooth'
+        });
+    });
+
+    let activeAboutTrigger = phoneTrigger;
+
+    function openAboutModal(event) {
+        activeAboutTrigger = event?.currentTarget || phoneTrigger;
+        aboutOverlay.hidden = false;
+        aboutPages.scrollTop = 0;
+        paintAbout();
+        lockPageForModal(aboutOverlay);
+        aboutCloseButton.focus();
+    }
+
+    function closeAboutModal() {
+        aboutOverlay.hidden = true;
+        unlockPageForModal(aboutOverlay);
+        activeAboutTrigger.focus();
+        activeAboutTrigger = phoneTrigger;
+    }
+
+    phoneTrigger.addEventListener('click', openAboutModal);
+    aboutCloseButton.addEventListener('click', closeAboutModal);
+
+    closeOnBackdrop(aboutOverlay, closeAboutModal);
+
+    const projectOverlay = document.querySelector('#project-overlay');
+    const projectModal = document.querySelector('.project-modal');
+    const projectCloseButton = document.querySelector('.project-modal-close');
+    const projectModalNumber = document.querySelector('.project-modal-number');
+    const projectModalTitle = document.querySelector('#project-modal-title');
+    const projectModalDescription = document.querySelector('.project-modal-description');
+    const projectModalCopy = document.querySelector('.project-modal-copy');
+    const projectModalVisual = document.querySelector('.project-modal-visual');
+    const projectVisualPlaceholder = document.querySelector('.project-modal-visual-placeholder');
+    const projectTwoEyebrow = document.querySelector('.project-modal-project-two-eyebrow');
+    const projectTwoLogo = document.querySelector('.project-modal-project-two-logo');
+    const projectTwoArt = document.querySelector('.project-modal-project-two-art');
+    const projectTwoBoxes = document.querySelector('.project-two-boxes');
+    const flipbookArea = document.querySelector('.flipbook-area');
+    const flipbookBook = document.querySelector('.book');
+    const projectCards = document.querySelectorAll('.project-card');
+    let activeProjectCard = null;
+    let projectCloseTimer = null;
+    let projectVersion = 0;
+
+    const projectPreviews = [
+        {
+            number: '01',
+            title: 'Digital Edge',
+            descriptionTitle: 'A Decade of Beauty | 2016–2026',
+            description: 'An editorial-style magazine exploring the evolution of skincare and makeup over the past decade. Through curated visuals, editorial layouts and trend-driven content, it captures the changing beauty standards, aesthetics and routines that have shaped each era. From the bold trends of 2016 to the evolving beauty culture of 2026, it celebrates how beauty has transformed into a space for self-expression and individuality.'
+        },
+        { number: '02', title: 'Project 02', description: 'Your second project’s images and story will go here.' },
+        {
+            number: '03',
+            title: 'Kids Teeth Book',
+            descriptionHighlight: 'The Secret Life of Your Teeth',
+            description: ' is an illustrated children\'s book designed to make learning about dental hygiene fun, engaging and interactive. Through playful characters like Toby the Toothbrush and Pippa the Toothpaste, the book takes young readers on a journey to discover the world of teeth. It explores different types of teeth, dental anatomy, cavities, healthy eating habits and everyday oral care. Using colourful illustrations, friendly characters and fun activities, complex information is transformed into simple, child-friendly storytelling. The aim is to encourage children to build healthy dental habits while making learning an enjoyable adventure.'
+        }
+    ];
+
+    // Theatre Branding: an arrow shows there are more pictures further down.
+    const projectScrollNext = document.querySelector('.project-scroll-next');
+    function paintProjectArrow() {
+        const below = projectModalVisual.scrollHeight - projectModalVisual.clientHeight - projectModalVisual.scrollTop;
+        projectScrollNext.hidden = !projectModal.classList.contains('project-modal--project-two');
+        projectScrollNext.classList.toggle('is-done', below < 60);
+    }
+    projectModalVisual.addEventListener('scroll', paintProjectArrow, { passive: true });
+    projectModalVisual.querySelectorAll('img').forEach((image) => image.addEventListener('load', paintProjectArrow));
+    window.addEventListener('resize', paintProjectArrow);
+    projectScrollNext.addEventListener('click', () => {
+        projectModalVisual.scrollBy({
+            top: projectModalVisual.clientHeight * 0.85,
+            behavior: reducedMotion.matches ? 'auto' : 'smooth'
+        });
+    });
+
+    function openProjectPreview(card) {
+        window.clearTimeout(projectCloseTimer);
+        projectCloseTimer = null;
+        const version = ++projectVersion;
+        projectOverlay.classList.remove('is-closing');
+        activeProjectCard = card;
+        const project = projectPreviews[Number(card.dataset.project)];
+        const cardRect = card.getBoundingClientRect();
+
+        projectModalNumber.textContent = project.number;
+        projectModalTitle.textContent = project.title;
+        if (project.descriptionHighlight) {
+            const highlightedTitle = document.createElement('strong');
+            highlightedTitle.textContent = project.descriptionHighlight;
+            projectModalDescription.replaceChildren(
+                highlightedTitle,
+                document.createTextNode(project.description)
+            );
+        } else if (project.descriptionTitle) {
+            const descriptionTitle = document.createElement('strong');
+            descriptionTitle.textContent = project.descriptionTitle;
+            const descriptionBody = document.createElement('span');
+            descriptionBody.textContent = project.description;
+            projectModalDescription.replaceChildren(
+                descriptionTitle,
+                document.createElement('br'),
+                document.createElement('br'),
+                descriptionBody
+            );
+        } else {
+            projectModalDescription.textContent = project.description;
+        }
+        const isFlipbookProject = project.number === '01';
+        const isProjectTwo = project.number === '02';
+        const isProjectThree = project.number === '03';
+        const isAnimatedFlipbook = isFlipbookProject || isProjectThree;
+        projectModal.classList.toggle('project-modal--flipbook', isAnimatedFlipbook);
+        projectModal.classList.toggle('project-modal--project-two', isProjectTwo);
+        projectModal.classList.toggle('project-modal--project-three', isProjectThree);
+        flipbookArea.hidden = !isAnimatedFlipbook;
+        projectVisualPlaceholder.hidden = isFlipbookProject || isProjectTwo || isProjectThree;
+        projectTwoEyebrow.hidden = !isProjectTwo;
+        projectTwoLogo.hidden = !isProjectTwo;
+        projectTwoArt.hidden = !isProjectTwo;
+        projectTwoBoxes.hidden = !isProjectTwo;
+        projectModalCopy.hidden = isProjectTwo;
+        flipbookArea.classList.toggle('flipbook-area--project-three', isProjectThree);
+        flipbookArea.style.removeProperty('transform');
+        flipbookBook.classList.toggle('project-three-book', isProjectThree);
+        projectOverlay.hidden = false;
+        projectModalVisual.scrollTop = 0;
+        paintProjectArrow();
+        // After the overlay is shown, so the book can measure its size.
+        if (isAnimatedFlipbook) window.portfolioBook?.open(isProjectThree ? 'kids' : 'magazine');
+        lockPageForModal(projectOverlay);
+
+        const modalWidth = projectModal.offsetWidth;
+        const modalHeight = projectModal.offsetHeight;
+        projectModal.style.setProperty('--project-origin-x', (cardRect.left + cardRect.width / 2 - window.innerWidth / 2) + 'px');
+        projectModal.style.setProperty('--project-origin-y', (cardRect.top + cardRect.height / 2 - window.innerHeight / 2) + 'px');
+        projectModal.style.setProperty('--project-origin-scale-x', String(cardRect.width / modalWidth));
+        projectModal.style.setProperty('--project-origin-scale-y', String(cardRect.height / modalHeight));
+        projectModal.style.setProperty('--project-origin-radius', getComputedStyle(card).borderRadius);
+        projectModal.getBoundingClientRect();
+
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (projectVersion !== version || projectOverlay.hidden || projectOverlay.classList.contains('is-closing')) return;
+            projectOverlay.classList.add('is-open');
+            projectModal.classList.add('is-open');
+        }));
+        projectCloseButton.focus();
+    }
+
+    function closeProjectPreview() {
+        if (projectOverlay.hidden || projectOverlay.classList.contains('is-closing')) return;
+        const version = ++projectVersion;
+        projectOverlay.classList.remove('is-open');
+        projectOverlay.classList.add('is-closing');
+        projectModal.classList.remove('is-open');
+        projectCloseTimer = window.setTimeout(() => {
+            if (projectVersion !== version) return;
+            projectCloseTimer = null;
+            projectOverlay.hidden = true;
+            projectOverlay.classList.remove('is-closing');
+            projectModal.style.removeProperty('--project-origin-x');
+            projectModal.style.removeProperty('--project-origin-y');
+            projectModal.style.removeProperty('--project-origin-scale-x');
+            projectModal.style.removeProperty('--project-origin-scale-y');
+            projectModal.style.removeProperty('--project-origin-radius');
+            unlockPageForModal(projectOverlay);
+            restoreProjectEyeCursor();
+            if (activeProjectCard) activeProjectCard.focus();
+            activeProjectCard = null;
+        }, reducedMotion.matches ? 0 : 760);
+    }
+
+    const projectGrid = document.querySelector('.project-grid');
+    const roomSection = document.querySelector('.room-projects');
+    const roomDisplay = document.querySelector('.room-display');
+    if (roomSection && roomDisplay && 'IntersectionObserver' in window && !reducedMotion.matches) {
+        const roomEntranceObserver = new IntersectionObserver(([entry]) => {
+            roomDisplay.classList.toggle('is-entered', entry.isIntersecting);
+        }, { threshold: 0.18 });
+        roomEntranceObserver.observe(roomSection);
+    }
+
+    const projectEyeCursor = document.querySelector('.project-eye-cursor');
+    let latestProjectPointerX = null;
+    let latestProjectPointerY = null;
+    let moveProjectEyesTo = null;
+    document.addEventListener('pointermove', (event) => {
+        latestProjectPointerX = event.clientX;
+        latestProjectPointerY = event.clientY;
+    });
+    projectCards.forEach((card) => card.addEventListener('click', () => {
+        projectEyeCursor?.classList.remove('is-visible');
+        openProjectPreview(card);
+    }));
+    if (projectGrid && projectEyeCursor && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const eyePupils = projectEyeCursor.querySelectorAll('.project-eye-pupil');
+        moveProjectEyesTo = (x, y) => {
+            projectEyeCursor.style.transform = `translate3d(${x - 48}px, ${y - 24}px, 0)`;
+            const gridBounds = projectGrid.getBoundingClientRect();
+            let gazeX = ((x - gridBounds.left) / gridBounds.width) * 2 - 1;
+            let gazeY = ((y - gridBounds.top) / gridBounds.height) * 2 - 1;
+            const gazeLength = Math.hypot(gazeX, gazeY);
+            if (gazeLength > 1) {
+                gazeX /= gazeLength;
+                gazeY /= gazeLength;
+            }
+            gazeX *= 10.5;
+            gazeY *= 10.5;
+            eyePupils.forEach((pupil) => {
+                pupil.style.setProperty('--gaze-x', gazeX + 'px');
+                pupil.style.setProperty('--gaze-y', gazeY + 'px');
+            });
+        };
+        const moveProjectEyes = (event) => {
+            latestProjectPointerX = event.clientX;
+            latestProjectPointerY = event.clientY;
+            syncProjectEyeCursor();
+        };
+        projectGrid.addEventListener('pointerenter', (event) => {
+            moveProjectEyes(event);
+        });
+        projectGrid.addEventListener('pointermove', moveProjectEyes);
+        projectGrid.addEventListener('pointerleave', () => {
+            projectEyeCursor.classList.remove('is-visible');
+        });
+    }
+    function syncProjectEyeCursor() {
+        if (!projectGrid || !projectEyeCursor || !moveProjectEyesTo || latestProjectPointerX === null || !projectOverlay.hidden) {
+            projectEyeCursor?.classList.remove('is-visible');
+            return;
+        }
+        const elementUnderPointer = document.elementFromPoint(latestProjectPointerX, latestProjectPointerY);
+        const hoveredCard = elementUnderPointer?.closest('.project-card');
+        if (hoveredCard && projectGrid.contains(hoveredCard)) {
+            moveProjectEyesTo(latestProjectPointerX, latestProjectPointerY);
+            projectEyeCursor.classList.add('is-visible');
+        } else {
+            projectEyeCursor.classList.remove('is-visible');
+        }
+    }
+    document.addEventListener('scroll', syncProjectEyeCursor, { capture: true, passive: true });
+    window.addEventListener('resize', syncProjectEyeCursor, { passive: true });
+    function restoreProjectEyeCursor() {
+        syncProjectEyeCursor();
+    }
+    projectCloseButton.addEventListener('click', closeProjectPreview);
+    closeOnBackdrop(projectOverlay, closeProjectPreview);
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !aboutOverlay.hidden) closeAboutModal();
+        if (event.key === 'Escape' && !musicOverlay.hidden) closeMusicPlayer();
+        if (event.key === 'Escape' && !projectOverlay.hidden) closeProjectPreview();
+    });
+
+    const pressureTitle = document.querySelector('.footer-name');
+    if (pressureTitle) {
+        const pressureText = pressureTitle.textContent.trim();
+        const pressureLetters = Array.from(pressureText).map((character) => {
+            const letter = document.createElement('span');
+            letter.textContent = character;
+            letter.dataset.char = character;
+            letter.setAttribute('aria-hidden', 'true');
+            pressureTitle.appendChild(letter);
+            return letter;
+        });
+        pressureTitle.replaceChildren(...pressureLetters);
+        pressureTitle.setAttribute('aria-label', pressureTitle.getAttribute('aria-label') || pressureText);
+
+        const pressureReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const pressureCursor = { x: 0, y: 0, seen: false };
+        const pressureMouse = { x: 0, y: 0 };
+        const pressureRipples = [];
+        const pressureSpeed = 0.8;
+        let pressureClock = 0;
+        let pressureEngage = 0;
+        let pressureRaf = 0;
+        let pressureLastFrame = 0;
+        let pressureVisible = false;
+
+        const wakeTextPressure = () => {
+            if (!pressureRaf && pressureVisible) pressureRaf = requestAnimationFrame(updateTextPressure);
+        };
+        const trackPressurePointer = (event) => {
+            pressureCursor.x = event.clientX;
+            pressureCursor.y = event.clientY;
+            pressureCursor.seen = true;
+            wakeTextPressure();
+        };
+        pressureTitle.addEventListener('pointerenter', trackPressurePointer);
+        pressureTitle.addEventListener('pointermove', trackPressurePointer);
+        pressureTitle.addEventListener('pointerleave', () => {
+            pressureCursor.seen = false;
+            wakeTextPressure();
+        });
+        pressureTitle.addEventListener('pointerdown', (event) => {
+            if (pressureReducedMotion.matches) return;
+            pressureRipples.push({ x: event.clientX, y: event.clientY, start: performance.now() });
+            if (pressureRipples.length > 6) pressureRipples.shift();
+            wakeTextPressure();
+        });
+
+        const pressureObserver = new IntersectionObserver(([entry]) => {
+            pressureVisible = entry.isIntersecting;
+            if (pressureVisible) wakeTextPressure();
+            else {
+                cancelAnimationFrame(pressureRaf);
+                pressureRaf = 0;
+                pressureLastFrame = 0;
+            }
+        });
+        pressureObserver.observe(pressureTitle);
+
+        function updateTextPressure(now) {
+            pressureRaf = 0;
+            const elapsed = pressureLastFrame ? Math.min(now - pressureLastFrame, 64) : 1000 / 60;
+            const motionElapsed = elapsed * pressureSpeed;
+            pressureLastFrame = now;
+            const bounds = pressureTitle.getBoundingClientRect();
+            if (!bounds.width) return;
+            if (!pressureMouse.x && !pressureMouse.y) {
+                pressureMouse.x = bounds.left + bounds.width / 2;
+                pressureMouse.y = bounds.top + bounds.height / 2;
+                pressureCursor.x = pressureMouse.x;
+                pressureCursor.y = pressureMouse.y;
+            }
+            const smoothing = 0.5;
+            const follow = 1 - Math.exp(-motionElapsed / (1000 * smoothing * smoothing));
+            pressureMouse.x += (pressureCursor.x - pressureMouse.x) * follow;
+            pressureMouse.y += (pressureCursor.y - pressureMouse.y) * follow;
+
+            const pointerInside = pressureCursor.seen &&
+                pressureCursor.x >= bounds.left && pressureCursor.x <= bounds.right &&
+                pressureCursor.y >= bounds.top && pressureCursor.y <= bounds.bottom;
+            const targetEngage = pointerInside ? 1 : 0;
+            pressureEngage += (targetEngage - pressureEngage) * (1 - Math.exp(-motionElapsed / 320));
+            if (Math.abs(targetEngage - pressureEngage) < 0.002) pressureEngage = targetEngage;
+
+            const idling = !pressureReducedMotion.matches && pressureEngage < 1;
+            if (idling) pressureClock += motionElapsed / 1000;
+            while (pressureRipples.length && now - pressureRipples[0].start > 1300 / pressureSpeed) pressureRipples.shift();
+
+            const maxDistance = Math.max(bounds.width * 0.5, 1);
+            const waveSpread = 1;
+            let changed = false;
+            pressureLetters.forEach((letter, index) => {
+                const rect = letter.getBoundingClientRect();
+                const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+                const distance = Math.hypot(pressureMouse.x - center.x, pressureMouse.y - center.y);
+                const pointerPressure = Math.max(0, Math.min(1, 1 - distance / maxDistance));
+                const position = (center.x - bounds.left) / Math.max(bounds.width, 1);
+                const wave = 0.5 + 0.5 * Math.cos(Math.PI * 2 * (position / waveSpread - pressureClock / 3.2));
+                const idlePressure = wave * wave;
+                let pressure = idling
+                    ? idlePressure + (pointerPressure - idlePressure) * pressureEngage
+                    : pointerPressure;
+
+                if (!pressureReducedMotion.matches) {
+                    pressureRipples.forEach((ripple) => {
+                        const age = (now - ripple.start) / 1000 * pressureSpeed;
+                        const ringBand = Math.max(bounds.width * 0.07, 32);
+                        const ringOffset = (Math.hypot(ripple.x - center.x, ripple.y - center.y) - age * bounds.width * 1.25) / ringBand;
+                        if (Math.abs(ringOffset) < 1) {
+                            const swell = (1 - ringOffset * ringOffset) ** 2 *
+                                (1 - age / 1.3) ** 2 * Math.min(1, age / 0.06);
+                            pressure = 1 - (1 - pressure) * (1 - swell);
+                        }
+                    });
+                } else if (!pointerInside) {
+                    pressure = 0.3;
+                }
+
+                const weight = Math.floor(100 + 900 * pressure);
+                const width = Math.floor(25 + 126 * pressure);
+                const italic = pressure.toFixed(2);
+                const settings = "'opsz' 144, 'wght' " + weight + ", 'wdth' " + width + ", 'ital' " + italic;
+                if (letter.dataset.pressureSettings !== settings) {
+                    letter.style.fontVariationSettings = settings;
+                    letter.dataset.pressureSettings = settings;
+                    changed = true;
+                }
+            });
+
+            const pointerMoving = Math.abs(pressureCursor.x - pressureMouse.x) > 0.1 ||
+                Math.abs(pressureCursor.y - pressureMouse.y) > 0.1;
+            if (pointerMoving || idling || pressureEngage !== targetEngage || pressureRipples.length || changed) {
+                pressureRaf = requestAnimationFrame(updateTextPressure);
+            } else {
+                pressureLastFrame = 0;
+            }
+        }
+    }
+
+
+</script>
+<script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

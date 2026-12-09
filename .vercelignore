@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.git/
+.DS_Store
+.env*
+QA-REPORT.txt
+READ ME FIRST.txt
+Start Portfolio.command
+serve.rb

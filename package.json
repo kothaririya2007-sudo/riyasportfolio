@@ -1,0 +1,22 @@
+{
+  "name": "riya-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test scripts/qa.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "motion": "^12.43.0",
+    "page-flip": "^2.0.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  }
+}

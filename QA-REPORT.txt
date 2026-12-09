@@ -1,0 +1,78 @@
+PORTFOLIO QA AND EFFICIENCY PASS
+9 December 2026
+
+RESULT
+Production build passed. All 14 automated regression checks passed.
+Browser checks completed in the Codex in-app browser at widths of 320,
+375, 768 and 1440 pixels. No application console errors were recorded
+during the completed regression pass.
+
+BUG FIXES
+- Cancelled stale project entrance frames and close timers, so rapid
+  opening/closing cannot leave a project stuck or lock the page.
+- Kept keyboard focus within open dialogs, disabled background interaction,
+  and restored page interaction and trigger focus when closing.
+- Required a genuine backdrop press and release to close dialogs. Dragging
+  a timeline, sticker or book page onto the backdrop no longer qualifies.
+- Cleared pending music playback explicitly when closing the player,
+  including when a video is still loading. Cancelled unfinished loads.
+- Finalized timeline drags released outside the range input.
+- Added visible feedback and a play-button retry for video loading failures.
+- Finished existing flip animations before resetting a reopened book.
+- Corrected Home and Back to top to include the mobile header/profile.
+- Removed the faded-out About Me scroll button from the tab sequence and
+  moved focus to the close control when it disappears.
+- Cleaned up pending avatar initialization and cancelled-pointer recovery.
+
+EFFICIENCY
+- Split music and sticker code into panels loaded on first opening, with
+  code warming when their trigger receives hover or keyboard focus.
+- Reduced the initial main JavaScript bundle from about 479.7 KB to
+  303.2 KB: about 37% smaller before compression. The production build's
+  gzip estimate fell from about 153.4 KB to 94.6 KB.
+- No video elements or video download are created on initial page load.
+  Previously Vienna's roughly 26 MB file was requested while hidden.
+- Deferred large hidden Project 2 and About Me images until needed,
+  avoiding roughly 13 MB of unnecessary initial image loading.
+- Released the temporary WebGL capability-test context.
+- Retained the selected-song video cache and Blob playback to preserve
+  reliable seeking. No image/video quality reductions were introduced.
+
+BROWSER CHECKS COMPLETED
+- Light/dark switching, persistence after reload, and restoring the theme.
+- Home, Projects, Contact and Back to top navigation.
+- About Me opening, closing, backdrop, Escape, keyboard focus loop,
+  all four sticker canvases, sticker dragging and hobby scrolling.
+- All five songs: play, timeline dragging to later timestamps, continued
+  playback, and only one video playing at a time.
+- Paused seeking remains paused; releasing outside the timeline works;
+  closing stops every song; reopening does not autoplay.
+- Song-note flipping, front-control keyboard exclusion when flipped,
+  and videos filling the square with object-fit: cover.
+- Kids book remains closed before a deliberate cover click; page turning;
+  closing during a turn; reopening resets to the cover.
+- Magazine keyboard opening and Project 2 artwork/scroll control.
+- Repeated project open/Escape/close cycles release page locking.
+- Profile spin, crumple, catching during flight, restored sharp image and
+  the existing 150 ms transition.
+- Lamp switching and ball-pit canvas initialization.
+- No horizontal document overflow at the tested widths; mobile book text
+  remains scrollable; dialogs fit their viewports.
+- Original RIYA footer behavior, 5px side padding and 20% slower timing.
+- LinkedIn and Behance each use a single anchor wrapping both icon and
+  name, with the existing profile URL and a new-tab target. Removed
+  View my profile. Mail remains unchanged.
+
+AUTOMATED CHECKS
+Run npm test (or node --test scripts/qa.mjs) after npm run build.
+Checks cover inline JavaScript parsing, local source/build asset references,
+the Home target, valid MP4 durations/covers for all five songs, backdrop
+press/release/cancellation, and project animation/timer race regressions.
+
+LIMITS
+Viewport checks are browser resizing, not physical iOS/Android testing.
+No real network outage or unavailable-codec simulation was performed.
+Social destinations were checked against the existing URLs and clickable
+anchor structure; external account sign-in was not part of this audit.
+The preserved 3D avatar module still produces Vite's large-chunk advisory;
+it loads separately from the main bundle. This advisory is not a build error.

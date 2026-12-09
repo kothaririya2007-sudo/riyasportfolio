@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import StickerPeel from './components/StickerPeel.jsx';
+
+// width is a share of the page width; x/y are the gaps from the named edges.
+// ratio is the image's height divided by its width.
+const STICKERS = [
+  { name: 'Camera', src: './images/1x/aboutme-04.png', ratio: 288 / 279, width: 0.125, right: 0.04, top: 0.08, rotate: 6 },
+  { name: 'Drink', src: './images/1x/aboutme-05.png', ratio: 389 / 242, width: 0.0975, left: 0.04, top: 0.57, rotate: -5 },
+  { name: 'Heart', src: './images/1x/aboutme-06.png', ratio: 176 / 183, width: 0.0875, right: 0.06, bottom: 0.08, rotate: 8 },
+  { name: 'AI', src: './images/1x/aboutme-07.png', ratio: 212 / 227, width: 0.085, left: 0.04, top: 0.08, rotate: -8 }
+];
+
+const hasWebGL2 = (() => {
+  try {
+    const context = document.createElement('canvas').getContext('webgl2');
+    const supported = Boolean(context);
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+    return supported;
+  } catch {
+    return false;
+  }
+})();
+
+const place = (sticker, page) => {
+  const width = Math.max(36, page.width * sticker.width);
+  const height = width * sticker.ratio;
+  const x = sticker.left !== undefined
+    ? page.width * sticker.left + width / 2
+    : page.width * (1 - sticker.right) - width / 2;
+  let y = sticker.top !== undefined
+    ? page.height * sticker.top + height / 2
+    : page.height * (1 - sticker.bottom) - height / 2;
+  // On small screens, keep the top-right sticker clear of the close button.
+  if (sticker.right !== undefined && sticker.top !== undefined) y = Math.max(y, 40 + height / 2);
+  return { width, height, x, y };
+};
+
+export default function AboutStickers({ container }) {
+  const [page, setPage] = useState({ width: 0, height: 0 });
+
+  // The pop-up is hidden until opened, so wait until it has a real size.
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      setPage({ width: container.clientWidth, height: container.clientHeight });
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [container]);
+
+  if (!page.width || !page.height) return null;
+
+  return STICKERS.map((sticker) => {
+    const { width, height, x, y } = place(sticker, page);
+    const key = `${sticker.name}-${page.width}x${page.height}`;
+
+    if (!hasWebGL2) {
+      return (
+        <img
+          key={key}
+          src={sticker.src}
+          alt={`${sticker.name} sticker`}
+          style={{ position: 'absolute', width, left: x - width / 2, top: y - height / 2 }}
+        />
+      );
+    }
+
+    return (
+      <StickerPeel
+        key={key}
+        imageSrc={sticker.src}
+        width={width}
+        rotate={sticker.rotate}
+        peelDirection={sticker.left !== undefined ? -45 : 45}
+        curlRadius={Math.max(5, width * 0.12)}
+        initialPosition={{ x: x - page.width / 2, y: y - page.height / 2 }}
+        role="img"
+        aria-label={`${sticker.name} sticker`}
+      />
+    );
+  });
+}

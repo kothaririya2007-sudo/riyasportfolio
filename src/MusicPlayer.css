@@ -1,0 +1,162 @@
+/* A slim bar along the bottom of the video. */
+.song-card .song-card-seek-layer { pointer-events: none; }
+
+.song-card-seek {
+    position: absolute;
+    right: 6cqw;
+    bottom: 2.5cqw;
+    left: 6cqw;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.85);
+    font: 500 10px/1 'Poppins', sans-serif;
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+    pointer-events: auto;
+}
+
+.song-card-seek input {
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.song-card-seek input:disabled { cursor: default; opacity: 0.5; }
+
+.song-card-seek input::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(to right, #f296b6 var(--played), rgba(255, 255, 255, 0.35) var(--played));
+}
+
+.song-card-seek input::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.song-card-seek input::-moz-range-track { height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.35); }
+.song-card-seek input::-moz-range-progress { height: 3px; border-radius: 999px; background: #f296b6; }
+.song-card-seek input::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #fff; }
+
+.tilted-card[data-flipped] .song-card-seek { pointer-events: none; }
+
+.music-stack {
+    --cover: min(360px, 72vw, 62dvh);
+    width: var(--cover);
+    height: var(--cover);
+}
+
+/* Let each card tilt and lift past the edges of its slot in the stack. */
+.music-stack .stack-card-face,
+.music-stack .stack-card-content { overflow: visible; }
+
+.music-stack .stack-card,
+.music-stack .tilted-card { touch-action: none !important; }
+
+/* Keyboard focus ring, readable on the dimmed background. */
+.music-stack .stack:focus-visible .stack-card[data-top] .stack-card-face { outline-color: #fff; }
+
+.song-card {
+    width: 100%;
+    height: 100%;
+    container-type: size;
+}
+
+.song-card .tilted-card__front { background: #000; }
+
+.song-card-video {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.song-card-video.is-on { opacity: 1; }
+
+.song-card .tilted-card__layer { z-index: 2; }
+
+.song-card-error {
+    position: absolute;
+    top: 5cqw;
+    right: 6cqw;
+    left: 6cqw;
+    color: white;
+    background: rgba(0, 0, 0, .8);
+    padding: 8px;
+    border-radius: 8px;
+    font: 400 12px/1.5 'Poppins', sans-serif;
+    text-align: center;
+    pointer-events: none;
+}
+
+.song-card-name {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 12cqw 6cqw calc(2.5cqw + 24px);
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.65) 50%, rgba(0, 0, 0, 0.88));
+    color: #fff;
+    font: 600 clamp(13px, 6.4cqw, 22px)/1.2 'Poppins', sans-serif;
+    text-align: center;
+}
+
+.song-card-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: clamp(44px, 19cqw, 68px);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 180ms ease;
+}
+
+.song-card-play:hover,
+.song-card-play:focus-visible { background: rgba(0, 0, 0, 0.78); }
+
+.song-card-play svg { width: 44%; height: 44%; fill: currentColor; }
+
+/* While playing, move the button out of the way of the video. */
+.song-card-play.is-playing {
+    top: 4cqw;
+    left: auto;
+    right: 4cqw;
+    translate: none;
+    width: 40px;
+}
+
+.tilted-card[data-flipped] .song-card-play { pointer-events: none; }
+
+.song-card-back {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 10cqw;
+    background: #1d1b20;
+    color: #f6f3f6;
+    font: 400 clamp(12px, 5cqw, 17px)/1.65 'Poppins', sans-serif;
+    text-align: center;
+}
