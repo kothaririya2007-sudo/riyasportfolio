@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { tracks } from '../src/tracks.js';
+import { attachBookTouchControls } from '../src/flipbookTouch.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -177,4 +178,139 @@ test('repeated close requests do not duplicate cleanup', () => {
   assert.equal(c.projectVersion, version);
   f.timers();
   assert.equal(c.activeProjectCard, null);
+});
+
+function bookTouchFixture(options = {}) {
+  const listeners = new Map();
+  const turns = [];
+  const state = { active: true, ready: true, closed: true, width: 320, time: 0, ...options };
+  const controls = attachBookTouchControls({
+    element: {
+      addEventListener: (name, handler, config) => {
+        assert.equal(config.capture, true);
+        assert.equal(config.passive, false);
+        listeners.set(name, handler);
+      },
+      removeEventListener: name => listeners.delete(name)
+    },
+    getBounds: () => ({ left: 40, width: state.width }),
+    isActive: () => state.active,
+    isClosed: () => state.closed,
+    isReady: () => state.ready,
+    turn: direction => { turns.push(direction); state.closed = false; },
+    now: () => state.time
+  });
+  const fire = (type, x = 260, y = 100, extra = {}) => {
+    const touch = { identifier: 1, clientX: x, clientY: y };
+    const event = {
+      changedTouches: [touch], touches: type === 'touchend' || type === 'touchcancel' ? [] : [touch],
+      target: { closest: () => ({}) }, cancelable: true, detail: 1,
+      prevented: false, stopped: false,
+      preventDefault() { this.prevented = true; },
+      stopImmediatePropagation() { this.stopped = true; },
+      ...extra
+    };
+    listeners.get(type)?.(event);
+    return event;
+  };
+  return { state, turns, controls, listeners, fire };
+}
+
+test('a quick touch opens either flipbook cover exactly once', () => {
+  for (const width of [272, 660]) {
+    const f = bookTouchFixture({ width });
+    f.fire('touchstart');
+    f.state.time = 60;
+    assert.equal(f.fire('touchend').prevented, true);
+    assert.deepEqual(f.turns, [1]);
+  }
+});
+
+test('touching the right page advances and the left page goes back', () => {
+  for (const width of [272, 660]) {
+    const f = bookTouchFixture({ width, closed: false });
+    const right = 40 + width * 0.8;
+    const left = 40 + width * 0.2;
+    f.fire('touchstart', right); f.fire('touchend', right);
+    f.fire('touchstart', left); f.fire('touchend', left);
+    assert.deepEqual(f.turns, [1, -1]);
+  }
+});
+
+test('both fast and slow swipes turn pages in either direction', () => {
+  for (const duration of [80, 1800]) {
+    const f = bookTouchFixture({ closed: false });
+    f.fire('touchstart', 260); f.fire('touchmove', 215, 105);
+    f.state.time += duration; f.fire('touchend', 210, 105);
+    f.fire('touchstart', 100); f.fire('touchmove', 145, 103);
+    f.state.time += duration; f.fire('touchend', 150, 103);
+    assert.deepEqual(f.turns, [1, -1]);
+  }
+});
+
+test('a short phone swipe works without reaching a page corner', () => {
+  const f = bookTouchFixture({ closed: false, width: 272 });
+  f.fire('touchstart', 200, 150);
+  assert.equal(f.fire('touchmove', 180, 153).prevented, true);
+  f.fire('touchend', 180, 153);
+  assert.deepEqual(f.turns, [1]);
+});
+
+test('normal finger jitter still counts as one tap', () => {
+  const f = bookTouchFixture({ closed: false });
+  f.fire('touchstart', 260, 100); f.fire('touchmove', 266, 106); f.fire('touchend', 263, 104);
+  assert.deepEqual(f.turns, [1]);
+});
+
+test('vertical scrolling is not prevented and cannot become a page turn', () => {
+  const f = bookTouchFixture({ closed: false });
+  f.fire('touchstart', 260, 100);
+  assert.equal(f.fire('touchmove', 258, 135).prevented, false);
+  assert.equal(f.fire('touchend', 256, 170).prevented, false);
+  f.fire('touchstart', 260, 100);
+  f.fire('touchmove', 258, 135);
+  f.fire('touchend', 190, 102);
+  assert.deepEqual(f.turns, []);
+});
+
+test('dragging out and back does not become an accidental tap', () => {
+  const f = bookTouchFixture({ closed: false });
+  f.fire('touchstart', 260); f.fire('touchmove', 220); f.fire('touchend', 260);
+  assert.deepEqual(f.turns, []);
+});
+
+test('pinching, cancelled touches and resetting a book do not turn pages', () => {
+  const f = bookTouchFixture();
+  f.fire('touchstart');
+  const pinch = f.fire('touchstart', 240, 100, { touches: [{ identifier: 1 }, { identifier: 2 }] });
+  assert.equal(pinch.prevented, false);
+  f.fire('touchend');
+  f.fire('touchstart'); f.fire('touchcancel'); f.fire('touchend');
+  f.fire('touchstart'); f.controls.reset(); f.fire('touchend');
+  assert.deepEqual(f.turns, []);
+});
+
+test('a synthesized mouse click after a touch cannot turn another page', () => {
+  const f = bookTouchFixture();
+  f.fire('touchstart'); f.fire('touchend');
+  for (const type of ['mousedown', 'mousemove', 'mouseup', 'click']) {
+    const event = f.fire(type);
+    assert.equal(event.stopped, true);
+    assert.equal(event.prevented, true);
+  }
+  assert.deepEqual(f.turns, [1]);
+  assert.equal(f.fire('click', 260, 100, { detail: 0 }).stopped, false, 'keyboard clicks remain available');
+  f.state.time = 801;
+  assert.equal(f.fire('mousedown').stopped, false, 'desktop mouse input remains available');
+});
+
+test('inactive books and in-progress turns ignore new touch navigation', () => {
+  const f = bookTouchFixture({ active: false });
+  assert.equal(f.fire('touchstart').stopped, false);
+  f.fire('touchend');
+  f.state.active = true; f.state.ready = false;
+  f.fire('touchstart'); f.fire('touchend');
+  assert.deepEqual(f.turns, []);
+  f.controls.destroy();
+  assert.equal(f.listeners.size, 0);
 });

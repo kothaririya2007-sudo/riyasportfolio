@@ -1,5 +1,6 @@
 // The magazine (Project 01) and kids book (Project 03), with a real page curl.
 import { PageFlip } from 'page-flip';
+import { attachBookTouchControls } from './flipbookTouch.js';
 
 const area = document.querySelector('.flipbook-area');
 const book = area.querySelector('.book');
@@ -80,8 +81,16 @@ const build = (spec) => {
   flip.loadFromHTML(pages);
   if (!spec.cardCover) flip.getPage(0).setDensity('soft');
 
-  const isActive = () => current?.volume === volume;
+  const isActive = () => current?.volume === volume && !area.hidden && !area.closest('[hidden]');
   const awaitsCoverClick = () => isActive() && spec.cardCover && !current.openedByUser;
+  const touch = attachBookTouchControls({
+    element: volume,
+    getBounds: () => book.getBoundingClientRect(),
+    isActive,
+    isClosed: () => flip.getCurrentPageIndex() === 0,
+    isReady: () => flip.getState() === 'read',
+    turn: (direction) => { if (isActive()) turn(direction); }
+  });
   if (spec.cardCover) {
     // PageFlip opens on mouse-up/drag. Hold those gestures until a deliberate
     // cover click, then let its normal page-turning gestures work as before.
@@ -112,21 +121,25 @@ const build = (spec) => {
     if (data === 0) current.openedByUser = false;
   });
 
-  return { volume, flip, openedByUser: false };
+  return { volume, flip, touch, openedByUser: false };
 };
 
 const open = (name) => {
   const spec = BOOKS[name];
   current = null;
   book.classList.add('is-setting-up');
-  Object.values(built).forEach(({ volume, flip }) => {
+  Object.values(built).forEach(({ volume, flip, touch }) => {
     // A close/reopen during a turn must not finish an old animation later
     // and unexpectedly advance the newly reset cover.
     flip.getRender().finishAnimation();
+    touch.reset();
     volume.hidden = true;
   });
   setOpen(false);
-  book.setAttribute('aria-label', `${spec.label}. Use the arrow keys to turn pages.`);
+  book.setAttribute('aria-label', `${spec.label}. Tap the cover to open. Tap right or swipe left for the next page; tap left or swipe right for the previous page. You can also use the arrow keys.`);
+  area.querySelector('.flipbook-hint').textContent = window.matchMedia('(pointer: coarse), (max-width: 1024px)').matches
+    ? 'Tap to open · tap sides or swipe to turn'
+    : 'Click to open · drag a corner to turn';
 
   if (!built[name]) built[name] = build(spec);
   current = built[name];
