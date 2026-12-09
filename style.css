@@ -1361,6 +1361,10 @@ html.ball-held, html.ball-held * { cursor: grabbing !important; }
     .project-card--wide { grid-column: auto; }
     .project-card { padding: 18px; border-width: 0; }
     .projects.room-projects { height: 100vh; height: 100dvh; padding: 0; }
+    .room-light, .lamp-box {
+        top: clamp(32px, 6vh, 56px);
+        top: clamp(32px, 6dvh, 56px);
+    }
     .room-display { transform: scale(.9); }
     /* Center the shelf's actual midpoint and carry its books/plant with it. */
     .room-stage { transform: translate(-50.85%, -50%); }
