@@ -132,7 +132,6 @@ export default function MusicPlayer() {
       setStarted(true);
       setBuffering(true);
       video.load();
-      return;
     }
     resumeAfterSeek.current = null;
     if (video.paused) {
@@ -146,6 +145,7 @@ export default function MusicPlayer() {
         playWanted.current = null;
         setPlaying(false);
         setStarted(false);
+        setBuffering(false);
       });
     } else {
       playWanted.current = null;

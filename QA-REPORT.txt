@@ -2,7 +2,7 @@ PORTFOLIO QA AND EFFICIENCY PASS
 9 December 2026
 
 RESULT
-Production build passed. All 14 automated regression checks passed.
+Production build passed. All 28 automated regression checks passed.
 Browser checks completed in the Codex in-app browser at widths of 320,
 375, 768 and 1440 pixels. No application console errors were recorded
 during the completed regression pass.
@@ -35,8 +35,8 @@ EFFICIENCY
 - Deferred large hidden Project 2 and About Me images until needed,
   avoiding roughly 13 MB of unnecessary initial image loading.
 - Released the temporary WebGL capability-test context.
-- Retained the selected-song video cache and Blob playback to preserve
-  reliable seeking. No image/video quality reductions were introduced.
+- Videos now stream directly using HTTP byte ranges, so playback can start
+  before the entire file is downloaded. Original videos are unchanged.
 
 BROWSER CHECKS COMPLETED
 - Light/dark switching, persistence after reload, and restoring the theme.
@@ -64,7 +64,7 @@ BROWSER CHECKS COMPLETED
   View my profile. Mail remains unchanged.
 
 AUTOMATED CHECKS
-Run npm test (or node --test scripts/qa.mjs) after npm run build.
+Run npm test after npm run build.
 Checks cover inline JavaScript parsing, local source/build asset references,
 the Home target, valid MP4 durations/covers for all five songs, backdrop
 press/release/cancellation, and project animation/timer race regressions.
@@ -76,3 +76,18 @@ Social destinations were checked against the existing URLs and clickable
 anchor structure; external account sign-in was not part of this audit.
 The preserved 3D avatar module still produces Vite's large-chunk advisory;
 it loads separately from the main bundle. This advisory is not a build error.
+
+HOSTING AND WINDOWS FOLLOW-UP
+- 64 full-resolution artwork copies use lossless WebP, 38% smaller overall.
+  Visible pixels and dimensions are checked against the original PNGs.
+- Fixed runtime asset paths for GitHub Pages and deployed the production
+  build through a pinned GitHub Actions workflow.
+- Added a Windows batch launcher and a dependency-free presentation server
+  supporting HTTP byte ranges, including suffix/invalid-range handling.
+- The Windows ZIP includes official Node.js v24.24.0 for Windows x64,
+  verified against the vendor SHA-256 checksum.
+- The 28 checks include local HTTP tests for all HTML assets under the
+  /riyasportfolio/ subpath and range-based streaming of all five videos.
+- The earlier browser audit predates the streaming follow-up. The latest
+  checks are automated and HTTP based; native Windows execution and a
+  physical mobile playback test were not available on this Mac.
