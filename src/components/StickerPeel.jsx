@@ -308,6 +308,7 @@ const StickerPeel = ({
   initialPosition = 'center',
   onDragStart,
   onDragEnd,
+  onReady,
   dpr,
   className = '',
   style,
@@ -338,6 +339,7 @@ const StickerPeel = ({
     initialPosition,
     onDragStart,
     onDragEnd,
+    onReady,
     dpr
   };
   const settingsRef = useRef(settings);
@@ -476,6 +478,7 @@ const StickerPeel = ({
     let visible = true;
     let loadedSrc = null;
     let alive = true;
+    let announcedReady = false;
 
     const height = () => settingsRef.current.width * sticker.aspect;
 
@@ -500,6 +503,7 @@ const StickerPeel = ({
     const load = src => {
       loadedSrc = src;
       sticker.ready = false;
+      announcedReady = false;
       if (!src) return;
       const image = new Image();
       image.crossOrigin = 'anonymous';
@@ -849,6 +853,10 @@ const StickerPeel = ({
       state.light.z += (lightTarget.z - state.light.z) * follow;
       canvas.style.opacity = String(clamp(state.intro / 0.12, 0, 1));
       draw();
+      if (sticker.ready && !announcedReady && state.intro >= 0.12) {
+        announcedReady = true;
+        settingsRef.current.onReady?.();
+      }
       const moving =
         (state.intro < 1 && sticker.ready) ||
         press ||

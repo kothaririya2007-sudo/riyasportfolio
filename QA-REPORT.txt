@@ -112,3 +112,18 @@ ABOUT ME FIRST-PAGE FOLLOW-UP
   a 700ms delayed introduction image response confirmed that the image was
   loaded while hidden and complete at opening. Reopening worked, no MP4
   was requested, and neither run reported an application page error.
+
+ABOUT ME STICKER FOLLOW-UP
+- Eagerly load all four original sticker images as anonymous requests,
+  matching the WebGL texture loader so both renderers share each download.
+- Show positioned image previews immediately and hide each only after its
+  interactive canvas has drawn at full opacity. Restore previews while
+  rebuilding after resizing; keep them as the no-WebGL fallback.
+- Measure the panel before paint to avoid the extra opening layout frame.
+- Existing sticker peel, hover and drag settings are unchanged.
+- Build and all 37 existing regression checks passed. Chrome checks at
+  desktop and touch/mobile widths, plus WebGL disabled, confirmed all four
+  images visible at opening with the interactive module delayed 2.2s and
+  sticker responses delayed 300ms. Drag, resize, reopen and the static
+  fallback passed. Each sticker was requested once, no MP4 was requested,
+  and no application page errors were recorded.

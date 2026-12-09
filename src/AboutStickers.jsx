@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import StickerPeel from './components/StickerPeel.jsx';
 
 // width is a share of the page width; x/y are the gaps from the named edges.
@@ -39,13 +39,24 @@ export default function AboutStickers({ container }) {
   const [page, setPage] = useState({ width: 0, height: 0 });
 
   // The pop-up is hidden until opened, so wait until it has a real size.
-  useEffect(() => {
-    const observer = new ResizeObserver(() => {
+  useLayoutEffect(() => {
+    const measure = () => {
       setPage({ width: container.clientWidth, height: container.clientHeight });
-    });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(container);
     return () => observer.disconnect();
   }, [container]);
+
+  // Keep the original images visible until each replacement has actually drawn.
+  // A resize rebuilds the canvases, so restore the images during that handoff.
+  useLayoutEffect(() => {
+    const previews = container.parentElement.querySelectorAll('.about-sticker-preview');
+    const restore = () => previews.forEach(image => { image.style.visibility = ''; });
+    restore();
+    return restore;
+  }, [container, page.width, page.height]);
 
   if (!page.width || !page.height) return null;
 
@@ -53,16 +64,7 @@ export default function AboutStickers({ container }) {
     const { width, height, x, y } = place(sticker, page);
     const key = `${sticker.name}-${page.width}x${page.height}`;
 
-    if (!hasWebGL2) {
-      return (
-        <img
-          key={key}
-          src={sticker.src}
-          alt={`${sticker.name} sticker`}
-          style={{ position: 'absolute', width, left: x - width / 2, top: y - height / 2 }}
-        />
-      );
-    }
+    if (!hasWebGL2) return null; // The original images remain visible without WebGL.
 
     return (
       <StickerPeel
@@ -73,6 +75,10 @@ export default function AboutStickers({ container }) {
         peelDirection={sticker.left !== undefined ? -45 : 45}
         curlRadius={Math.max(5, width * 0.12)}
         initialPosition={{ x: x - page.width / 2, y: y - page.height / 2 }}
+        onReady={() => {
+          const preview = container.parentElement.querySelector(`[data-sticker="${sticker.name}"]`);
+          if (preview) preview.style.visibility = 'hidden';
+        }}
         role="img"
         aria-label={`${sticker.name} sticker`}
       />

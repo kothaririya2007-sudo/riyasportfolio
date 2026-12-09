@@ -27,7 +27,9 @@ function DeferredPanel({ overlay, children }) {
 // Prepare the introduction before the phone opens, including on touch screens.
 const prepareAbout = () => {
   loadStickers().catch(() => {});
-  document.querySelector('.about-modal-image').decode?.().catch(() => {});
+  document.querySelectorAll('.about-modal-image, .about-sticker-preview').forEach(image => {
+    image.decode?.().catch(() => {});
+  });
 };
 
 // Fetch the small panel code while approaching its trigger, without loading videos.

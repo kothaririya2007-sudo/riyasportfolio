@@ -567,6 +567,13 @@ body.modal-open {
     pointer-events: none;
 }
 
+.about-sticker-preview {
+    position: absolute;
+    z-index: 3;
+    height: auto;
+    pointer-events: none;
+}
+
 .about-modal-close {
     position: absolute;
     z-index: 4;
