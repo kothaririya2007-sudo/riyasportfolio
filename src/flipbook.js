@@ -111,7 +111,7 @@ const build = (spec) => {
   flip.loadFromHTML(pages);
   if (!spec.cardCover) flip.getPage(0).setDensity('soft');
 
-  const isActive = () => current?.volume === volume && !area.hidden && !area.closest('[hidden]');
+  const isActive = () => current?.volume === volume && !area.hidden && !area.closest('[hidden], .project-modal.is-closing');
   const awaitsCoverClick = () => isActive() && spec.cardCover && !current.openedByUser;
   const touch = attachBookTouchControls({
     element: volume,
@@ -237,7 +237,7 @@ const turn = (direction) => {
   book.setAttribute('aria-busy', 'true');
   hint.textContent = 'Loading pages…';
   Promise.all(sources.map(src => images.load(src, 'high'))).then(() => {
-    if (version === bookVersion && current === target && !area.closest('[hidden]')) perform();
+    if (version === bookVersion && current === target && !area.closest('[hidden], .project-modal.is-closing')) perform();
     if (version === bookVersion) hint.textContent = defaultHint;
   }).catch(() => {
     if (version !== bookVersion) return;
@@ -250,7 +250,7 @@ const turn = (direction) => {
 };
 
 document.addEventListener('keydown', (event) => {
-  if (!current || area.hidden || area.closest('[hidden]')) return;
+  if (!current || area.hidden || area.closest('[hidden], .project-modal.is-closing')) return;
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     event.preventDefault();
     turn(event.key === 'ArrowRight' ? 1 : -1);

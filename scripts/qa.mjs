@@ -417,7 +417,7 @@ function bookLoadingFixture() {
   const book = new Node(), hint = new Node(), area = new Node();
   hint.textContent = 'Tap to open';
   area.querySelector = selector => selector === '.book' ? book : hint;
-  area.closest = () => area.hidden ? area : null;
+  area.closest = () => area.hidden || area.closing ? area : null;
   const load = src => {
     if (ready.has(src)) return Promise.resolve();
     if (!requests.has(src)) {
@@ -470,9 +470,11 @@ test('a requested book turn waits only for the current and destination artwork',
 });
 
 test('closing or reopening during book loading cannot apply a stale turn', async () => {
-  const closed = bookLoadingFixture(); closed.open(); closed.next(); closed.area.hidden = true;
-  closed.loaded(closed.cover); closed.loaded(closed.spread); await closed.flush();
-  assert.equal(closed.instances[0].turns, 0);
+  for (const state of ['hidden', 'closing']) {
+    const closed = bookLoadingFixture(); closed.open(); closed.next(); closed.area[state] = true;
+    closed.loaded(closed.cover); closed.loaded(closed.spread); await closed.flush();
+    assert.equal(closed.instances[0].turns, 0);
+  }
   const reopened = bookLoadingFixture(); reopened.open(); reopened.next(); reopened.open(); reopened.next();
   reopened.loaded(reopened.cover); reopened.loaded(reopened.spread); await reopened.flush();
   assert.equal(reopened.instances[0].turns, 1, 'only the new opening may turn');
