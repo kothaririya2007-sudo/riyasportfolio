@@ -873,7 +873,8 @@ body.modal-open {
 /* Bottom-anchored objects lean in the hanging lamp's direction at a smaller angle. */
 .room-plant { transform-origin: 50% 100%; rotate: calc(var(--sway, 0deg) * -.7 + var(--shake, 0deg)); }
 .room-book { transform-origin: bottom center; rotate: calc(var(--sway, 0deg) * -.65 + var(--shake, 0deg)); }
-.room-light.is-waiting { transform: translateY(-48%); }
+.room-light.is-waiting { visibility: hidden; transform: translateY(-48%); }
+.room-light.is-waiting + .lamp-box { visibility: hidden; }
 .room-light.is-dropping { animation: lamp-drop 1.8s ease-out; }
 .room-light.is-tugged { animation: lamp-tug 700ms ease-out; }
 @keyframes lamp-drop {

@@ -89,7 +89,7 @@
     </main>
 <section class="projects room-projects" id="projects">
     <div class="project-grid room-scene" aria-label="A room with an interactive bookshelf">
-        <svg class="room-light" viewBox="0 0 950 2479" aria-hidden="true">
+        <svg class="room-light is-waiting" viewBox="0 0 950 2479" aria-hidden="true">
             <polygon class="lamp-cone" points="268,945 626,945 950,2479 0,2479"/>
             <g class="lamp-head">
                 <ellipse class="lamp-bulb" cx="447.5" cy="869.5" rx="186" ry="191.5"/>
@@ -328,14 +328,13 @@
         if (event.pointerType === 'mouse') lamp.classList.add('is-hover');
     });
     lampSwitch.addEventListener('pointerleave', () => lamp.classList.remove('is-hover', 'is-off'));
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        lamp.classList.add('is-waiting');
-        new IntersectionObserver(([entry], watcher) => {
-            if (!entry.isIntersecting) return;
-            lamp.classList.replace('is-waiting', 'is-dropping');
-            watcher.disconnect();
-        }, { threshold: 0.45 }).observe(document.querySelector('#projects'));
-    }
+    new IntersectionObserver(([entry], watcher) => {
+        // The first callback can intersect just a few pixels at the bottom of
+        // Home. Wait for the actual entrance threshold before showing the lamp.
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.45) return;
+        lamp.classList.replace('is-waiting', 'is-dropping');
+        watcher.disconnect();
+    }, { threshold: 0.45 }).observe(document.querySelector('#projects'));
 
     const phoneTrigger = document.querySelector('.phone-trigger');
     const aboutOverlay = document.querySelector('#about-overlay');
