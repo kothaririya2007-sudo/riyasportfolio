@@ -1190,6 +1190,7 @@ html.ball-held, html.ball-held * { cursor: grabbing !important; }
 .flipbook-hint { position:relative; left:clamp(16px,2vw,32px); color:rgba(255,255,255,.76); font-family:'Poppins',sans-serif; font-size:13px; letter-spacing:.02em; text-align:center; }
 .flipbook-area--project-three .flipbook-hint { left:-18px; }
 .book.is-open + .flipbook-hint { visibility:hidden; }
+.book[aria-busy="true"] + .flipbook-hint, .book[data-load-error] + .flipbook-hint { visibility:visible; }
 
 .book { position:relative; left:clamp(16px,2vw,32px); width:min(112%,90vh,1100px); aspect-ratio:2000 / 1414; transform:translateX(-25%); transition:transform 900ms cubic-bezier(.45,.05,.25,1); }
 .book.is-open { transform:none; }

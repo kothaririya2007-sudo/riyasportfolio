@@ -1,6 +1,7 @@
 // The magazine (Project 01) and kids book (Project 03), with a real page curl.
 import { PageFlip } from 'page-flip';
 import { attachBookTouchControls } from './flipbookTouch.js';
+import { createBookImageCache } from './bookImageCache.js';
 
 const area = document.querySelector('.flipbook-area');
 const book = area.querySelector('.book');
@@ -30,7 +31,35 @@ const BOOKS = {
 };
 
 const built = {};
+const images = createBookImageCache();
 let current = null;
+let bookVersion = 0;
+const hint = area.querySelector('.flipbook-hint');
+let defaultHint = hint.textContent;
+
+const warmBook = (name, all = false) => {
+  const spec = BOOKS[name];
+  void images.warm([spec.cover.src, spec.spreads[0]], all ? 'high' : 'low');
+  if (all) void images.warm(spec.spreads.slice(1));
+};
+
+// Start before the modal opens, including touch users who have no hover event.
+for (const [project, name] of [['0', 'magazine'], ['2', 'kids']]) {
+  const card = document.querySelector(`.room-book[data-project="${project}"]`);
+  for (const event of ['pointerenter', 'focusin', 'pointerdown']) {
+    card?.addEventListener(event, () => warmBook(name, true), { passive: true });
+  }
+}
+if (!navigator.connection?.saveData && !/^(slow-)?2g$/.test(navigator.connection?.effectiveType || '')) {
+  const warmObserver = new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    void images.warm([BOOKS.magazine.cover.src, BOOKS.kids.cover.src]).then(() => {
+      void images.warm([BOOKS.magazine.spreads[0], BOOKS.kids.spreads[0]]);
+    });
+    observer.disconnect();
+  }, { rootMargin: '0px 0px 200px 0px' });
+  warmObserver.observe(document.querySelector('#projects'));
+}
 
 const setOpen = (open) => {
   book.classList.toggle('is-open', open);
@@ -59,6 +88,7 @@ const build = (spec) => {
     makePage(spec.cover),
     ...spec.spreads.flatMap((src) => [makePage({ src, half: 'left' }), makePage({ src, half: 'right' })])
   ];
+  const sources = [spec.cover.src, ...spec.spreads.flatMap(src => [src, src])];
   pages.forEach((page) => stage.appendChild(page));
 
   const flip = new PageFlip(stage, {
@@ -103,11 +133,20 @@ const build = (spec) => {
       if (!awaitsCoverClick() || !event.target.closest('.book-page')) return;
       event.stopPropagation();
       if (flip.getState() !== 'read') return;
-      current.openedByUser = true;
-      setOpen(true);
-      flip.flipNext('bottom');
+      turn(1);
     }, true);
   }
+  // Retain native mouse dragging once ready. If a user beats the network,
+  // prepare that turn first instead of letting the curl reveal a blank sheet.
+  volume.addEventListener('mousedown', (event) => {
+    if (!isActive() || awaitsCoverClick() || event.button !== 0 || flip.getState() !== 'read') return;
+    const bounds = book.getBoundingClientRect();
+    const direction = flip.getCurrentPageIndex() === 0 || event.clientX >= bounds.left + bounds.width / 2 ? 1 : -1;
+    if (turnSources(current, direction).every(src => images.isReady(src))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    turn(direction);
+  }, true);
 
   // Closed, the book is only its cover, so CSS slides it to the middle.
   flip.on('changeState', ({ data }) => {
@@ -119,14 +158,18 @@ const build = (spec) => {
     if (!isActive() || awaitsCoverClick()) return;
     setOpen(data > 0);
     if (data === 0) current.openedByUser = false;
+    void images.warm(turnSources(current, 1), 'high');
   });
 
-  return { volume, flip, touch, openedByUser: false };
+  return { volume, flip, touch, sources, pendingTurn: null, openedByUser: false };
 };
 
 const open = (name) => {
   const spec = BOOKS[name];
+  const version = ++bookVersion;
   current = null;
+  book.removeAttribute('aria-busy');
+  book.removeAttribute('data-load-error');
   book.classList.add('is-setting-up');
   Object.values(built).forEach(({ volume, flip, touch }) => {
     // A close/reopen during a turn must not finish an old animation later
@@ -137,12 +180,13 @@ const open = (name) => {
   });
   setOpen(false);
   book.setAttribute('aria-label', `${spec.label}. Tap the cover to open. Tap right or swipe left for the next page; tap left or swipe right for the previous page. You can also use the arrow keys.`);
-  area.querySelector('.flipbook-hint').textContent = window.matchMedia('(pointer: coarse), (max-width: 1024px)').matches
+  defaultHint = hint.textContent = window.matchMedia('(pointer: coarse), (max-width: 1024px)').matches
     ? 'Tap to open · tap sides or swipe to turn'
     : 'Click to open · drag a corner to turn';
 
   if (!built[name]) built[name] = build(spec);
   current = built[name];
+  current.pendingTurn = null;
   current.openedByUser = false;
   current.volume.hidden = false;
   current.flip.turnToPage(0);
@@ -151,14 +195,58 @@ const open = (name) => {
   // Apply the closed position without animating it during modal setup.
   book.getBoundingClientRect();
   book.classList.remove('is-setting-up');
+  warmBook(name, true);
+  if (!images.isReady(spec.cover.src)) {
+    book.setAttribute('aria-busy', 'true');
+    hint.textContent = 'Loading cover…';
+    images.load(spec.cover.src, 'high').then(() => {
+      if (bookVersion !== version || current?.pendingTurn) return;
+      book.removeAttribute('aria-busy');
+      hint.textContent = defaultHint;
+    }).catch(() => {
+      if (bookVersion !== version || current?.pendingTurn) return;
+      book.removeAttribute('aria-busy');
+      book.setAttribute('data-load-error', '');
+      hint.textContent = 'Could not load the cover. Tap the book to retry.';
+    });
+  }
+};
+
+const turnSources = (volume, direction) => {
+  const page = volume.flip.getCurrentPageIndex();
+  return [...new Set(direction > 0
+    ? volume.sources.slice(page, page + (page === 0 ? 3 : 4))
+    : volume.sources.slice(Math.max(0, page - 2), page + 2))];
 };
 
 const turn = (direction) => {
-  const { flip } = current;
-  if (flip.getState() !== 'read') return;
-  if (direction > 0) current.openedByUser = true;
-  if (direction > 0) flip.flipNext('bottom');
-  else flip.flipPrev('bottom');
+  const target = current;
+  if (!target || target.pendingTurn || target.flip.getState() !== 'read') return;
+  if (direction < 0 && target.flip.getCurrentPageIndex() === 0) return;
+  const perform = () => {
+    if (direction > 0) target.openedByUser = true;
+    if (direction > 0) target.flip.flipNext('bottom');
+    else target.flip.flipPrev('bottom');
+  };
+  const sources = turnSources(target, direction);
+  if (sources.every(src => images.isReady(src))) { perform(); return; }
+  const version = bookVersion;
+  const request = {};
+  target.pendingTurn = request;
+  book.removeAttribute('data-load-error');
+  book.setAttribute('aria-busy', 'true');
+  hint.textContent = 'Loading pages…';
+  Promise.all(sources.map(src => images.load(src, 'high'))).then(() => {
+    if (version === bookVersion && current === target && !area.closest('[hidden]')) perform();
+    if (version === bookVersion) hint.textContent = defaultHint;
+  }).catch(() => {
+    if (version !== bookVersion) return;
+    book.setAttribute('data-load-error', '');
+    hint.textContent = 'Page could not load. Tap again to retry.';
+  }).finally(() => {
+    if (target.pendingTurn === request) target.pendingTurn = null;
+    if (version === bookVersion) book.removeAttribute('aria-busy');
+  });
 };
 
 document.addEventListener('keydown', (event) => {

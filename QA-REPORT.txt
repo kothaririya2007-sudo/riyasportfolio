@@ -2,7 +2,7 @@ PORTFOLIO QA AND EFFICIENCY PASS
 9 December 2026
 
 RESULT
-Production build passed. All 28 automated regression checks passed.
+Production build passed. All 37 automated regression checks passed.
 Browser checks completed in the Codex in-app browser at widths of 320,
 375, 768 and 1440 pixels. No application console errors were recorded
 during the completed regression pass.
@@ -91,3 +91,13 @@ HOSTING AND WINDOWS FOLLOW-UP
 - The earlier browser audit predates the streaming follow-up. The latest
   checks are automated and HTTP based; native Windows execution and a
   physical mobile playback test were not available on this Mac.
+
+FLIPBOOK LOADING FOLLOW-UP
+- Covers and first spreads prewarm as Projects approaches the viewport.
+- Hover, keyboard focus and touch intent prepare the selected book.
+- Upcoming pages have priority in a two-request preload/decode queue.
+- Turns wait for current/destination artwork, with retry feedback for failures.
+- Cached requests are reused; temporary decoded Image objects are released.
+- Full-resolution lossless artwork and page-curl animation are unchanged.
+- All 37 checks passed, including decode readiness, request prioritization,
+  retries, and closing/reopening while a page is still loading.

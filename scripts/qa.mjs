@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { tracks } from '../src/tracks.js';
 import { attachBookTouchControls } from '../src/flipbookTouch.js';
+import { createBookImageCache } from '../src/bookImageCache.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -313,4 +314,176 @@ test('inactive books and in-progress turns ignore new touch navigation', () => {
   assert.deepEqual(f.turns, []);
   f.controls.destroy();
   assert.equal(f.listeners.size, 0);
+});
+
+function imageCacheFixture(concurrency = 2) {
+  const requested = [];
+  const cache = createBookImageCache({ concurrency, createImage: () => {
+    const image = { complete: false, naturalWidth: 0, decode: () => Promise.resolve() };
+    requested.push(image);
+    return image;
+  } });
+  const loaded = (index) => { const image = requested[index]; image.complete = true; image.naturalWidth = 100; image.onload(); };
+  return { cache, requested, loaded };
+}
+
+test('book preloading shares requests for the two halves and repeat visits', async () => {
+  const f = imageCacheFixture();
+  const first = f.cache.load('spread.webp');
+  assert.equal(f.cache.load('spread.webp', 'high'), first);
+  assert.equal(f.requested.length, 1);
+  assert.equal(f.requested[0].fetchPriority, 'high');
+  f.loaded(0); await first;
+  assert.equal(f.cache.isReady('spread.webp'), true);
+  await f.cache.load('spread.webp');
+  assert.equal(f.requested.length, 1);
+});
+
+test('book preloading limits concurrency and prioritizes the next visible page', async () => {
+  const f = imageCacheFixture();
+  const first = f.cache.load('cover.webp');
+  const second = f.cache.load('current.webp');
+  const background = f.cache.load('later.webp');
+  const next = f.cache.load('next.webp', 'high');
+  assert.equal(f.requested.length, 2);
+  f.loaded(0); await first;
+  assert.equal(f.requested[2].src, 'next.webp');
+  f.loaded(1); await second;
+  assert.equal(f.requested[3].src, 'later.webp');
+  f.loaded(2); f.loaded(3);
+  await Promise.all([next, background]);
+});
+
+test('a queued page can be promoted without starting a duplicate request', async () => {
+  const f = imageCacheFixture(1);
+  const first = f.cache.load('cover.webp');
+  const later = f.cache.load('later.webp');
+  const selected = f.cache.load('selected.webp');
+  assert.equal(f.cache.load('selected.webp', 'high'), selected);
+  f.loaded(0); await first;
+  assert.equal(f.requested[1].src, 'selected.webp');
+  f.loaded(1); await selected;
+  f.loaded(2); await later;
+});
+
+test('book pages become ready only after decoding completes', async () => {
+  const f = imageCacheFixture();
+  const pending = f.cache.load('page.webp');
+  let release;
+  f.requested[0].decode = () => new Promise(resolve => { release = resolve; });
+  f.loaded(0);
+  await Promise.resolve();
+  assert.equal(f.cache.isReady('page.webp'), false);
+  release(); await pending;
+  assert.equal(f.cache.isReady('page.webp'), true);
+});
+
+test('failed page requests can be retried without blocking the warm-up queue', async () => {
+  const f = imageCacheFixture(1);
+  const first = f.cache.load('failed.webp');
+  const failure = assert.rejects(first, /Could not load book image/);
+  const next = f.cache.load('next.webp');
+  f.requested[0].onerror(); await failure;
+  assert.equal(f.requested[1].src, 'next.webp');
+  f.loaded(1); await next;
+  const retry = f.cache.load('failed.webp');
+  assert.equal(f.requested.length, 3);
+  f.loaded(2); await retry;
+  assert.equal(f.cache.isReady('failed.webp'), true);
+});
+
+test('unsupported decode helpers do not prevent an already loaded page from displaying', async () => {
+  const f = imageCacheFixture();
+  const pending = f.cache.load('page.webp');
+  f.requested[0].decode = () => Promise.reject(new Error('decode unavailable'));
+  f.loaded(0); await pending;
+  assert.equal(f.cache.isReady('page.webp'), true);
+});
+
+function bookLoadingFixture() {
+  const requests = new Map(), ready = new Set(), instances = [], handlers = new Map();
+  class Node {
+    constructor() {
+      this.style = {}; this.hidden = false; this.textContent = ''; this.attributes = new Map();
+      const classes = new Set();
+      this.classList = { add: x => classes.add(x), remove: x => classes.delete(x), contains: x => classes.has(x), toggle: (x, on) => on ? classes.add(x) : classes.delete(x) };
+    }
+    appendChild() {}
+    addEventListener() {}
+    setAttribute(k, v) { this.attributes.set(k, v); }
+    removeAttribute(k) { this.attributes.delete(k); }
+    getBoundingClientRect() { return { left: 0, width: 320 }; }
+  }
+  const book = new Node(), hint = new Node(), area = new Node();
+  hint.textContent = 'Tap to open';
+  area.querySelector = selector => selector === '.book' ? book : hint;
+  area.closest = () => area.hidden ? area : null;
+  const load = src => {
+    if (ready.has(src)) return Promise.resolve();
+    if (!requests.has(src)) {
+      const request = {};
+      request.promise = new Promise((resolve, reject) => { request.resolve = resolve; request.reject = reject; });
+      requests.set(src, request);
+    }
+    return requests.get(src).promise;
+  };
+  class PageFlip {
+    constructor() { this.index = 0; this.turns = 0; this.events = new Map(); instances.push(this); }
+    loadFromHTML() {}
+    getPage() { return { setDensity() {} }; }
+    getRender() { return { finishAnimation() {} }; }
+    getState() { return 'read'; }
+    getCurrentPageIndex() { return this.index; }
+    on(name, callback) { this.events.set(name, callback); }
+    turnToPage(index) { this.index = index; this.events.get('flip')?.({ data: index }); }
+    update() {}
+    flipNext() { this.turns++; this.turnToPage(this.index === 0 ? 1 : this.index + 2); }
+    flipPrev() { this.turns++; this.turnToPage(Math.max(0, this.index - 2)); }
+  }
+  const context = { PageFlip, attachBookTouchControls: () => ({ reset() {} }), navigator: { connection: { saveData: true } },
+    createBookImageCache: () => ({ load, isReady: src => ready.has(src), warm: sources => Promise.allSettled(sources.map(load)) }),
+    window: { matchMedia: () => ({ matches: false }) },
+    document: { querySelector: selector => selector === '.flipbook-area' ? area : new Node(), createElement: () => new Node(), addEventListener: (name, callback) => handlers.set(name, callback) }
+  };
+  const source = fs.readFileSync(path.join(root, 'src/flipbook.js'), 'utf8').replace(/^import .*;\n/gm, '');
+  vm.runInNewContext(source, context);
+  return {
+    book, area, hint, instances,
+    open: () => context.window.portfolioBook.open('magazine'),
+    next: () => handlers.get('keydown')({ key: 'ArrowRight', preventDefault() {} }),
+    loaded: src => { ready.add(src); requests.get(src)?.resolve(); },
+    failed: src => { requests.get(src).reject(new Error('offline')); requests.delete(src); },
+    cover: './optimized/images/1x/digital edge article final/1.webp',
+    spread: './optimized/images/1x/digital edge article final/2.webp',
+    flush: async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); }
+  };
+}
+
+test('a requested book turn waits only for the current and destination artwork', async () => {
+  const f = bookLoadingFixture(); f.open(); f.next();
+  assert.equal(f.instances[0].turns, 0);
+  f.loaded(f.cover); await f.flush();
+  assert.equal(f.instances[0].turns, 0);
+  f.loaded(f.spread); await f.flush();
+  assert.equal(f.instances[0].turns, 1, 'unrelated later pages must not delay this turn');
+  assert.equal(f.book.attributes.has('aria-busy'), false);
+});
+
+test('closing or reopening during book loading cannot apply a stale turn', async () => {
+  const closed = bookLoadingFixture(); closed.open(); closed.next(); closed.area.hidden = true;
+  closed.loaded(closed.cover); closed.loaded(closed.spread); await closed.flush();
+  assert.equal(closed.instances[0].turns, 0);
+  const reopened = bookLoadingFixture(); reopened.open(); reopened.next(); reopened.open(); reopened.next();
+  reopened.loaded(reopened.cover); reopened.loaded(reopened.spread); await reopened.flush();
+  assert.equal(reopened.instances[0].turns, 1, 'only the new opening may turn');
+  assert.equal(reopened.book.attributes.has('aria-busy'), false);
+});
+
+test('a failed book page keeps the current spread and can be retried', async () => {
+  const f = bookLoadingFixture(); f.open(); f.next(); f.loaded(f.cover); f.failed(f.spread); await f.flush();
+  assert.equal(f.instances[0].turns, 0);
+  assert.equal(f.book.attributes.has('data-load-error'), true);
+  f.next(); f.loaded(f.spread); await f.flush();
+  assert.equal(f.instances[0].turns, 1);
+  assert.equal(f.book.attributes.has('data-load-error'), false);
 });
