@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Portfolio</title>
+    <link rel="preload" as="image" href="/optimized/images/1x/aboutme08png.webp" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="style.css">
@@ -203,7 +204,8 @@
                     <section class="about-page about-page--pink" aria-label="About me">
                         <img
                             class="about-modal-image"
-                            loading="lazy"
+                            loading="eager"
+                            fetchpriority="high"
                             decoding="async"
                             src="/optimized/images/1x/aboutme08png.webp"
                             alt="About me introduction for Riya"

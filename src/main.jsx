@@ -24,13 +24,27 @@ function DeferredPanel({ overlay, children }) {
   return opened ? <Suspense fallback={null}>{children}</Suspense> : null;
 }
 
+// Prepare the introduction before the phone opens, including on touch screens.
+const prepareAbout = () => {
+  loadStickers().catch(() => {});
+  document.querySelector('.about-modal-image').decode?.().catch(() => {});
+};
+
 // Fetch the small panel code while approaching its trigger, without loading videos.
-for (const [selector, load] of [['.music-trigger', loadMusic], ['.phone-trigger', loadStickers]]) {
+for (const [selector, load] of [['.music-trigger', loadMusic], ['.phone-trigger', prepareAbout]]) {
   const trigger = document.querySelector(selector);
-  const warm = () => { load().catch(() => {}); };
+  const warm = () => { Promise.resolve(load()).catch(() => {}); };
   trigger.addEventListener('pointerenter', warm, { once: true });
   trigger.addEventListener('focusin', warm, { once: true });
+  trigger.addEventListener('pointerdown', warm, { once: true, passive: true });
 }
+
+const phoneObserver = new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  prepareAbout();
+  observer.disconnect();
+}, { rootMargin: '200px' });
+phoneObserver.observe(document.querySelector('.phone-trigger'));
 
 // React only runs these pieces; the rest of the site is plain HTML in index.html.
 createRoot(document.getElementById('music-root')).render(

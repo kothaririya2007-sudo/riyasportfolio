@@ -101,3 +101,14 @@ FLIPBOOK LOADING FOLLOW-UP
 - Full-resolution lossless artwork and page-curl animation are unchanged.
 - All 37 checks passed, including decode readiness, request prioritization,
   retries, and closing/reopening while a page is still loading.
+
+ABOUT ME FIRST-PAGE FOLLOW-UP
+- Preload the full-quality introduction image at high priority; it is no
+  longer lazy-loaded only when the hidden phone panel opens.
+- Decode the image and warm the small sticker module when the phone enters
+  view, with hover, focus and touch intent as additional warm-up triggers.
+- Production build and all 37 regression checks passed.
+- Headless Chrome desktop (1440x900) and touch/mobile (393x852) checks with
+  a 700ms delayed introduction image response confirmed that the image was
+  loaded while hidden and complete at opening. Reopening worked, no MP4
+  was requested, and neither run reported an application page error.
