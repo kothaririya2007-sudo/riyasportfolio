@@ -1361,17 +1361,17 @@ html.ball-held, html.ball-held * { cursor: grabbing !important; }
     text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
+    /* Redraw one stable, opaque surface without restricting individual letters. */
+    background-color: inherit;
+    contain: paint;
+    transform: translateZ(0);
+    backface-visibility: hidden;
     margin: 0 0 48px;
 }
 
 .footer-name > span {
     display: inline-block;
     flex: 0 0 auto;
-    /* Keep resized glyphs in their own paint layer, including on mobile Safari. */
-    contain: paint;
-    clip-path: inset(0);
-    transform: translateZ(0);
-    backface-visibility: hidden;
     font-variation-settings: 'opsz' 144, 'wght' 100, 'wdth' 25, 'ital' 0;
     will-change: font-variation-settings;
 }
