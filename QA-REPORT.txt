@@ -127,3 +127,22 @@ ABOUT ME STICKER FOLLOW-UP
   sticker responses delayed 300ms. Drag, resize, reopen and the static
   fallback passed. Each sticker was requested once, no MP4 was requested,
   and no application page errors were recorded.
+
+17 DECEMBER FOLLOW-UP
+- Replaced the iPod's four Unicode arrows with fixed grey CSS triangles,
+  preserving their left/right directions and preventing mobile emoji forms.
+- Added riya. beside the existing avatar in Poppins 500, matching the nav.
+  The mobile avatar stays centered and retains its existing animations.
+- Chrome checks at 320, 393, 600, 601, 768 and 1440px confirmed the name,
+  matching font, grey shape arrows, dark-mode text and no horizontal overflow.
+- Completed the pending music performance work: prepare all five smaller
+  album covers while the iPod comes into view and decode them before opening.
+  The selected video buffers on opening; playback still requires Play.
+- Added square H.264 streaming copies with early metadata and shorter keyframe
+  intervals. The full songs and original AAC audio are retained. Original
+  covers and source videos remain available in public.
+- All 37 checks passed, including full-duration comparison, reduced video
+  sizes, streaming metadata order and HTTP byte-range seeking.
+- Desktop and mobile Chrome verified covers ready before opening, no MP4
+  downloads before opening, all five songs playing and seeking, paused seeks
+  staying paused, and closing stopping playback, with no page errors.

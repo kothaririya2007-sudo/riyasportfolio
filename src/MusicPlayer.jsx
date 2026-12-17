@@ -25,6 +25,12 @@ export default function MusicPlayer() {
   const finishSeekRef = useRef(null);
 
   useEffect(() => {
+    document.querySelectorAll('#music-root .tilted-card__img').forEach(image => {
+      image.decode?.().catch(() => {});
+    });
+  }, []);
+
+  useEffect(() => {
     const opened = () => setActive(true);
     const closed = () => {
       playWanted.current = null;
@@ -185,7 +191,7 @@ export default function MusicPlayer() {
             className={`song-card-video${showVideo ? ' is-on' : ''}`}
             src={videoSources[i]}
             poster={song.cover}
-            preload={isTop && active ? 'metadata' : 'none'}
+            preload={isTop && active ? 'auto' : 'none'}
             onWaiting={() => isTop && playWanted.current === videos.current[i] && setBuffering(true)}
             onPlaying={() => isTop && setBuffering(false)}
             onError={() => {

@@ -84,6 +84,14 @@ for (const track of tracks) {
       const timescale = video.readUInt32BE(mvhd + (version ? 24 : 16));
       const duration = version ? Number(video.readBigUInt64BE(mvhd + 28)) : video.readUInt32BE(mvhd + 20);
       assert.ok(duration / timescale > 60, 'duration must be seekable without scanning fragments');
+      assert.ok(video.indexOf('moov') < video.indexOf('mdat'), 'metadata must precede video data for fast streaming');
+      const original = fs.readFileSync(path.join(root, 'public/videos', path.basename(track.video)));
+      const originalHeader = original.indexOf('mvhd');
+      const originalVersion = original[originalHeader + 4];
+      const originalScale = original.readUInt32BE(originalHeader + (originalVersion ? 24 : 16));
+      const originalDuration = originalVersion ? Number(original.readBigUInt64BE(originalHeader + 28)) : original.readUInt32BE(originalHeader + 20);
+      assert.ok(Math.abs(duration / timescale - originalDuration / originalScale) < 0.05, 'the complete original song must be preserved');
+      assert.ok(video.length < original.length, 'the streaming copy must be smaller than the source');
       assert.ok(fs.existsSync(path.join(root, prefix, track.cover.replace(/^\.\//, '').replace(/^\//, ''))));
     }
   });
