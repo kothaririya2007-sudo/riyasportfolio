@@ -34,7 +34,7 @@ header {
 
 .logo {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 8px;
     flex-shrink: 0;
     transform: translateY(18px);
@@ -42,7 +42,7 @@ header {
 
 .logo-name {
     color: inherit;
-    font: 500 22px/1.2 'Poppins', sans-serif;
+    font: 500 clamp(11px, 3.1vw, 14px)/1.2 'Poppins', sans-serif;
     translate: 0 -3.5px;
 }
 
@@ -693,15 +693,14 @@ body.modal-open {
     }
 
     .logo {
-        position: relative;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
         transform: none;
     }
 
     .logo-name {
-        position: absolute;
-        left: calc(100% + 8px);
-        top: 50%;
-        transform: translateY(-50%);
+        translate: 0 0;
     }
 
     nav {
