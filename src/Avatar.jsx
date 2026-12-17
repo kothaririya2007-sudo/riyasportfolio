@@ -22,7 +22,30 @@ export default function Avatar() {
   const spot = useRef({ x: 0, y: 0, angle: 0 });
   const flight = useRef(0);
   const homing = useRef(0);
+  const faces = useRef([]);
+  const faceReady = useRef([]);
+  const spinTarget = useRef(false);
+  const spinVersion = useRef(0);
+  const swapTimer = useRef(0);
   const reducedMotion = useRef(window.matchMedia('(prefers-reduced-motion: reduce)'));
+
+  const prepareFace = (index) => {
+    if (!faceReady.current[index]) {
+      const image = faces.current[index];
+      faceReady.current[index] = (image?.decode ? image.decode() : Promise.resolve())
+        .then(() => Boolean(image?.complete && image.naturalWidth))
+        .catch(() => {
+          faceReady.current[index] = null;
+          return false;
+        });
+    }
+    return faceReady.current[index];
+  };
+
+  useEffect(() => {
+    void prepareFace(0);
+    void prepareFace(1);
+  }, []);
 
   useEffect(() => {
     const idle = window.requestIdleCallback || ((run) => window.setTimeout(run, 300));
@@ -36,6 +59,8 @@ export default function Avatar() {
   useEffect(() => () => {
     cancelAnimationFrame(flight.current);
     window.clearTimeout(homing.current);
+    window.clearTimeout(swapTimer.current);
+    spinVersion.current++;
   }, []);
 
   // How far it can travel from home before it meets a screen edge.
@@ -159,32 +184,53 @@ export default function Avatar() {
     fly(vx * limit, vy * limit);
   };
 
+  const swapFace = async (next, version) => {
+    if (!await prepareFace(next ? 1 : 0) || version !== spinVersion.current || !mover.current) return;
+    paper.current?.show(next);
+    setDizzy(next);
+  };
+
   const toggle = (event) => {
     // Letting go after a drag is not a click (event.detail is 0 for the keyboard).
     if (busy.current || (dragged.current && event.detail)) return;
     const next = !dizzy;
-    const swapFace = () => {
-      paper.current?.show(next);
-      setDizzy(next);
-    };
+    const version = ++spinVersion.current;
     if (reducedMotion.current.matches) {
-      swapFace();
+      void swapFace(next, version);
       return;
     }
     busy.current = true;
-    setSpin(event.currentTarget.matches(':hover') ? 'is-spinning is-spinning-hover' : 'is-spinning');
-    window.setTimeout(swapFace, 400);
-    window.setTimeout(() => {
-      setSpin('');
-      busy.current = false;
-    }, 800);
+    spinTarget.current = next;
+    const hovered = window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      event.nativeEvent.pointerType !== 'touch' && event.currentTarget.matches(':hover');
+    setSpin(hovered ? 'is-spinning is-spinning-hover' : 'is-spinning');
   };
 
-  const still = <img className="avatar-still" src={dizzy ? DIZZY : NORMAL} alt="" />;
+  const startSpin = (event) => {
+    if (event.target !== event.currentTarget || event.animationName !== 'avatar-spin') return;
+    const version = spinVersion.current;
+    const next = spinTarget.current;
+    window.clearTimeout(swapTimer.current);
+    swapTimer.current = window.setTimeout(() => { void swapFace(next, version); }, 400);
+  };
+
+  const finishSpin = (event) => {
+    if (event.target !== event.currentTarget || event.animationName !== 'avatar-spin') return;
+    setSpin('');
+    busy.current = false;
+  };
+
+  const still = (
+    <div className="avatar-still" data-dizzy={dizzy}>
+      <img ref={image => { faces.current[0] = image; }} className="avatar-face" src={NORMAL} alt="" decoding="async" draggable={false} />
+      <img ref={image => { faces.current[1] = image; }} className="avatar-face avatar-face--dizzy" src={DIZZY} alt="" decoding="async" draggable={false} />
+    </div>
+  );
 
   return (
     <div ref={mover} className="avatar-drag">
     <div className={`avatar-spin ${spin}`} data-paper-flat={paperFlat || plain ? 'true' : 'false'}>
+      <div className={`avatar-rotation ${spin}`} onAnimationStart={startSpin} onAnimationEnd={finishSpin}>
       {still}
       {ready && !plain && (
         <div className="avatar-paper" inert>
@@ -210,6 +256,7 @@ export default function Avatar() {
           </Suspense>
         </div>
       )}
+      </div>
       <button
         className="avatar-toggle"
         type="button"

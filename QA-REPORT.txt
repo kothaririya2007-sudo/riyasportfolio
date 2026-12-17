@@ -2,7 +2,7 @@ PORTFOLIO QA AND EFFICIENCY PASS
 9 December 2026
 
 RESULT
-Production build passed. All 37 automated regression checks passed.
+Production build passed. All 41 automated regression checks passed.
 Browser checks completed in the Codex in-app browser at widths of 320,
 375, 768 and 1440 pixels. No application console errors were recorded
 during the completed regression pass.
@@ -164,3 +164,21 @@ ABOUT ME STICKER FOLLOW-UP
   changed in each run, and no page errors were recorded.
 - ON and OFF now use Poppins 600. Both labels and switching in both theme
   directions were verified in WebKit and Chrome. Production build passed.
+
+17 DECEMBER PROFILE SPIN FOLLOW-UP
+- Separated the rotating artwork from its stable hit area and desktop hover
+  scale, preventing touch hover and rotation from competing on one transform.
+- Both original full-resolution PNGs stay mounted and are decoded in advance;
+  the dizzy face fades over the normal face without replacing the image src.
+- Kept the 800ms spin and existing easing. Completion follows animationend,
+  avoiding a timer cutting the animation short. Pending image work is guarded
+  against a newer spin or unmount.
+- Placement, avatar size, all non-avatar styles and the drag/throw functions
+  were checked against the prior source and remain unchanged.
+- WebKit 390/768px touch, Chrome 393px touch and Chrome 1440px mouse checks
+  verified two complete spins, intermediate fade opacity, repeated-tap safety,
+  stable hit areas and no header layout movement. Measured centre drift stayed
+  below 0.001 CSS pixels. Drag/cancel/return and reduced motion also passed.
+- A 1.5-second delayed dizzy image stayed hidden until decoded, with the
+  current face visible throughout and a crossfade after loading.
+- Build and all 41 checks passed, including four new profile lifecycle tests.

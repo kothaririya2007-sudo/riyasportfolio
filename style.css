@@ -70,10 +70,24 @@ header {
     position: relative;
     width: 100%;
     height: 100%;
+    transform: translateZ(0);
     transition: transform 180ms ease;
 }
 
-.avatar-spin:hover:not(.is-spinning) { transform: scale(1.08); }
+@media (hover: hover) and (pointer: fine) {
+    .avatar-spin:hover:not(.is-spinning),
+    .avatar-spin.is-spinning-hover { transform: translateZ(0) scale(1.08); }
+}
+
+.avatar-rotation {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: translateZ(0);
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    will-change: transform;
+}
 
 .avatar-still {
     position: relative;
@@ -90,6 +104,24 @@ header {
     opacity: 0;
     transition: none;
 }
+
+.avatar-face {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+}
+
+.avatar-face--dizzy {
+    opacity: 0;
+    transition: opacity 150ms ease;
+    will-change: opacity;
+}
+
+.avatar-still[data-dizzy="true"] .avatar-face--dizzy { opacity: 1; }
 
 /* Larger than the picture, so the paper has room to fold. */
 .avatar-paper {
@@ -108,7 +140,7 @@ header {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .avatar-still, .avatar-paper { transition: none; }
+    .avatar-still, .avatar-paper, .avatar-face--dizzy { transition: none; }
 }
 
 .avatar-toggle {
@@ -131,20 +163,13 @@ header {
     outline-offset: 4px;
 }
 
-.avatar-spin.is-spinning {
+.avatar-rotation.is-spinning {
     animation: avatar-spin 800ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
-.avatar-spin.is-spinning-hover { animation-name: avatar-spin-hover; }
-
 @keyframes avatar-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-@keyframes avatar-spin-hover {
-    from { transform: rotate(0deg) scale(1.08); }
-    to { transform: rotate(360deg) scale(1.08); }
+    from { transform: translateZ(0) rotate(0deg); }
+    to { transform: translateZ(0) rotate(360deg); }
 }
 
 nav {

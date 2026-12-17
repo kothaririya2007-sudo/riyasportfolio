@@ -497,3 +497,74 @@ test('a failed book page keeps the current spread and can be retried', async () 
   assert.equal(f.instances[0].turns, 1);
   assert.equal(f.book.attributes.has('data-load-error'), false);
 });
+
+function avatarFixture({ deferredFace = false, reducedMotion = false } = {}) {
+  const effects = [], cleanups = [], state = [], timers = new Map(), shown = [];
+  let nextTimer = 1, decodeFace;
+  const pending = deferredFace ? new Promise(resolve => { decodeFace = resolve; }) : Promise.resolve();
+  const context = {
+    useState(initial) { const index = state.length; state.push(initial); return [initial, value => { state[index] = value; }]; },
+    useRef: current => ({ current }),
+    useEffect: effect => effects.push(effect),
+    cancelAnimationFrame() {},
+    window: {
+      matchMedia: query => ({ matches: query.includes('prefers-reduced-motion') ? reducedMotion : true }),
+      setTimeout(callback, delay) { const id = nextTimer++; timers.set(id, { callback, delay }); return id; },
+      clearTimeout: id => timers.delete(id),
+    },
+  };
+  const source = fs.readFileSync(path.join(root, 'src/Avatar.jsx'), 'utf8');
+  const component = source.slice(source.indexOf('const NORMAL ='), source.indexOf('  const still ='))
+    .replace('export default function Avatar()', 'function Avatar()');
+  vm.runInNewContext(component + '\nreturn { toggle, startSpin, finishSpin, faces, mover, paper, busy, spinVersion }; }\nglobalThis.avatar = Avatar();', context);
+  const api = context.avatar;
+  api.faces.current = [
+    { complete: true, naturalWidth: 2376, decode: () => Promise.resolve() },
+    { complete: true, naturalWidth: 2376, decode: () => pending },
+  ];
+  api.mover.current = {};
+  api.paper.current = { show: next => shown.push(next) };
+  effects.forEach(effect => { const cleanup = effect(); if (typeof cleanup === 'function') cleanups.push(cleanup); });
+  const event = () => { const element = {}; return { target: element, currentTarget: element, animationName: 'avatar-spin' }; };
+  return {
+    state, timers, shown, api,
+    click: () => api.toggle({ detail: 1, nativeEvent: { pointerType: 'mouse' }, currentTarget: { matches: () => true } }),
+    start: () => api.startSpin(event()),
+    finish: () => api.finishSpin(event()),
+    midpoint() { for (const [id, timer] of timers) if (timer.delay === 400) { timers.delete(id); timer.callback(); break; } },
+    decoded: () => decodeFace?.(),
+    unmount: () => cleanups.forEach(cleanup => cleanup()),
+    flush: async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); },
+  };
+}
+
+test('profile rotation stays busy until its actual animation ends', async () => {
+  const f = avatarFixture(); f.click(); f.start(); f.midpoint(); await f.flush();
+  assert.equal(f.state[0], true);
+  assert.equal(f.api.busy.current, true);
+  assert.equal([...f.timers.values()].some(timer => timer.delay === 800), false, 'a wall-clock timer must not cut off rotation');
+  const version = f.api.spinVersion.current;
+  f.click(); assert.equal(f.api.spinVersion.current, version, 'extra taps during a spin are ignored');
+  f.api.finishSpin({ target: {}, currentTarget: {}, animationName: 'avatar-spin' });
+  assert.equal(f.api.busy.current, true, 'a descendant animation cannot finish the profile spin');
+  f.finish(); assert.equal(f.api.busy.current, false); assert.equal(f.state[1], '');
+});
+
+test('a profile face waits for decoding and cannot finish an older spin', async () => {
+  const f = avatarFixture({ deferredFace: true }); f.click(); f.start(); f.midpoint(); await f.flush();
+  assert.equal(f.state[0], false, 'keep the current face while the next one is not decoded');
+  f.finish(); f.click(); f.decoded(); await f.flush();
+  assert.equal(f.state[0], false, 'the earlier pending swap must not change a newer spin');
+  f.start(); f.midpoint(); await f.flush(); assert.equal(f.state[0], true); assert.deepEqual(f.shown, [true]);
+});
+
+test('unmounting the profile cancels pending image and spin work', async () => {
+  const f = avatarFixture({ deferredFace: true }); f.click(); f.start(); f.midpoint(); f.unmount(); f.decoded(); await f.flush();
+  assert.equal(f.state[0], false); assert.deepEqual(f.shown, []); assert.equal(f.timers.size, 0);
+});
+
+test('reduced motion changes the decoded profile without rotation', async () => {
+  const f = avatarFixture({ reducedMotion: true }); f.click(); await f.flush();
+  assert.equal(f.state[0], true); assert.equal(f.state[1], ''); assert.equal(f.api.busy.current, false);
+  assert.equal([...f.timers.values()].some(timer => timer.delay === 400), false);
+});
