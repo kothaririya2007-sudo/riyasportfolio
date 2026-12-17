@@ -294,6 +294,7 @@ main::after {
     align-items: center;
     font-family: 'Poppins', sans-serif;
     font-size: max(9px, calc(var(--u) * 16));
+    font-weight: 600;
 }
 
 .on { top: 0;
@@ -1366,6 +1367,11 @@ html.ball-held, html.ball-held * { cursor: grabbing !important; }
 .footer-name > span {
     display: inline-block;
     flex: 0 0 auto;
+    /* Keep resized glyphs in their own paint layer, including on mobile Safari. */
+    contain: paint;
+    clip-path: inset(0);
+    transform: translateZ(0);
+    backface-visibility: hidden;
     font-variation-settings: 'opsz' 144, 'wght' 100, 'wdth' 25, 'ital' 0;
     will-change: font-variation-settings;
 }

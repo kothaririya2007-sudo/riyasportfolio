@@ -146,3 +146,21 @@ ABOUT ME STICKER FOLLOW-UP
 - Desktop and mobile Chrome verified covers ready before opening, no MP4
   downloads before opening, all five songs playing and seeking, paused seeks
   staying paused, and closing stopping playback, with no page errors.
+
+17 DECEMBER HEADER, FOOTER AND SWITCH FOLLOW-UP
+- The header name now uses the exact same responsive size and 500 weight as
+  Home and Projects. On laptop it remains beside the avatar, aligned to the
+  bottom edge; on phones it is centered below the photo with 36px to the nav.
+  Browser geometry checks passed at 320, 393, 600, 601, 768 and 1440px.
+- Isolated and clipped each footer letter's paint/compositing layer so old
+  variable-font outlines cannot paint into the gaps as the letters resize.
+  The existing pressure wave, pointer response, tap ripple and speed remain.
+- The older iPhone screenshot artifacts were not reproduced in the newer
+  WebKit test build. Both baseline and isolated-paint comparisons were clean;
+  the paint bounds now explicitly guard against overflow from glyph redraws.
+- Final tests sampled 80 frames each in WebKit 390px at 3x, WebKit 768px at
+  2x and Chrome 1440px at 2x through idle, pointer and ripple animation.
+  No stray dark baseline pixels were found between Y and A, all 80 settings
+  changed in each run, and no page errors were recorded.
+- ON and OFF now use Poppins 600. Both labels and switching in both theme
+  directions were verified in WebKit and Chrome. Production build passed.
