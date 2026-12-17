@@ -1353,6 +1353,7 @@ html.ball-held, html.ball-held * { cursor: grabbing !important; }
     justify-content: space-between;
     width: 100%;
     padding-inline: 5px;
+    padding-right: calc(5px + 3%);
     font-family: 'Roboto Flex', Arial, Helvetica, sans-serif;
     font-size: clamp(8rem, 26vw, 23rem);
     font-weight: 100;
