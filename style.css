@@ -33,7 +33,17 @@ header {
 }
 
 .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
     transform: translateY(18px);
+}
+
+.logo-name {
+    color: inherit;
+    font: 500 22px/1.2 'Poppins', sans-serif;
+    translate: 0 -3.5px;
 }
 
 .avatar {
@@ -642,10 +652,13 @@ body.modal-open {
 
 .control {
     position: absolute;
-    font-size: calc(var(--u) * 11);
-    color: #999;
+    width: calc(var(--u) * 8);
+    height: calc(var(--u) * 10);
+    background: #999;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
+.control.prev, .control.top { clip-path: polygon(100% 0, 0 50%, 100% 100%); }
 .prev { left: calc(var(--u) * 8); top: calc(var(--u) * 52); }
 .next { right: calc(var(--u) * 8); top: calc(var(--u) * 52); }
 .top { top: calc(var(--u) * 4); }
@@ -680,7 +693,15 @@ body.modal-open {
     }
 
     .logo {
+        position: relative;
         transform: none;
+    }
+
+    .logo-name {
+        position: absolute;
+        left: calc(100% + 8px);
+        top: 50%;
+        transform: translateY(-50%);
     }
 
     nav {
